@@ -1,9 +1,9 @@
 {
-  "started_at": "2026-11-23T10:25:38+09:00",
+  "started_at": "2026-11-30T11:28:30+09:00",
   "status": "ok",
-  "fetched": 7,
-  "new_posts": 7,
-  "photos": 1,
+  "fetched": 15,
+  "new_posts": 15,
+  "photos": 14,
   "error": null,
-  "finished_at": "2026-11-23T10:25:39+09:00"
+  "finished_at": "2026-11-30T11:28:36+09:00"
 }
