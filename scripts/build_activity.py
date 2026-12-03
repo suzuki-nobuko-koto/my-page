@@ -65,9 +65,14 @@ def title_of(p: dict) -> str:
     return first if len(first) <= 32 else first[:31] + "…"
 
 
+def visible_photos(p: dict) -> list[dict]:
+    """"hidden": true を付けた写真（掲載の了解待ち・他者の画像など）は載せない。"""
+    return [ph for ph in p.get("photos", []) if not ph.get("hidden")]
+
+
 def media_html(p: dict, prefix: str) -> str:
     items = []
-    for ph in p.get("photos", []):
+    for ph in visible_photos(p):
         alt = html.escape(ph.get("alt") or title_of(p))
         items.append(f'<a href="{prefix}{ph["src"]}" target="_blank"><img src="{prefix}{ph["src"]}" alt="{alt}" '
                      f'width="{ph["width"]}" height="{ph["height"]}" loading="lazy"></a>')
@@ -125,7 +130,7 @@ PAGE = """<!DOCTYPE html>
     .media.n3 a:first-child {{ grid-row: span 2; }}
     .media a {{ display: block; position: relative; background: var(--ice); }}
     .media img {{ display: block; width: 100%; height: 100%; object-fit: cover; max-height: 520px; }}
-    .media.n2 img, .media.n3 img, .media.n4 img {{ aspect-ratio: 4 / 3; }}
+    .media.n1 img, .media.n2 img, .media.n3 img, .media.n4 img {{ aspect-ratio: 4 / 3; }}
     .media .video::after {{ content: "▶"; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(31,99,176,.8); color: #fff; font-size: 1.3rem; }}
     .links {{ display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; }}
     .src {{ display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; text-decoration: none; }}
@@ -180,7 +185,7 @@ def build() -> None:
     # トップページの最新3件
     cards = []
     for p in posts[:3]:
-        img = (p.get("photos") or [{}])[0].get("src") or (p.get("videos") or [{}])[0].get("poster")
+        img = (visible_photos(p) or [{}])[0].get("src") or (p.get("videos") or [{}])[0].get("poster")
         thumb = f'<img src="{img}" alt="" width="160" height="120" loading="lazy">' if img else '<span class="act-noimg" aria-hidden="true"></span>'
         cards.append(CARD.format(id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)), thumb=thumb))
     block = ""

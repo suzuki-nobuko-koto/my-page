@@ -10,7 +10,9 @@
       "src": "img/activity/2026/11/2125422974563991918-1.jpg",
       "width": 1103,
       "height": 1600,
-      "alt": ""
+      "alt": "",
+      "hidden": true,
+      "hidden_reason": "Googleストリートビューの画像のため掲載しない"
     },
     {
       "src": "img/activity/2026/11/2125422974563991918-3.jpg",
@@ -27,7 +29,7 @@
       "type": "video"
     }
   ],
-  "status": "pending",
-  "title": "",
-  "note": ""
+  "status": "published",
+  "title": "交通量の多い道の自転車通行は危険です",
+  "note": "江東区での活動の報告"
 }

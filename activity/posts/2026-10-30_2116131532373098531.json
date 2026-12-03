@@ -10,7 +10,9 @@
       "src": "img/activity/2026/10/2116131532373098531-1.jpg",
       "width": 1219,
       "height": 1600,
-      "alt": ""
+      "alt": "",
+      "hidden": true,
+      "hidden_reason": "党員の方が写った集合写真。掲載の了解待ち"
     },
     {
       "src": "img/activity/2026/10/2116131532373098531-2.jpg",
@@ -20,7 +22,7 @@
     }
   ],
   "videos": [],
-  "status": "pending",
-  "title": "",
-  "note": ""
+  "status": "published",
+  "title": "東大島駅でご挨拶しました",
+  "note": "江東区での活動の報告"
 }
