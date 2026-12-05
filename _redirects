@@ -10,7 +10,7 @@
 # ==============================================================
 
 # MAINTENANCE-START
-/           /maintenance/  200
-/activity   /maintenance/  200
-/activity/  /maintenance/  200
+# /           /maintenance/  200
+# /activity   /maintenance/  200
+# /activity/  /maintenance/  200
 # MAINTENANCE-END
