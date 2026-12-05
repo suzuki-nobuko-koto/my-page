@@ -9,5 +9,14 @@
   "videos": [],
   "status": "pending",
   "title": "",
-  "note": ""
+  "note": "",
+  "links": [
+    {
+      "service": "x",
+      "url": "https://x.com/petit_tama3/status/2128063697239044455"
+    }
+  ],
+  "buffer_ids": [
+    "6b103c4626faf5aa4501dc2e"
+  ]
 }

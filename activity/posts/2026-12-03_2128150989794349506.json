@@ -16,5 +16,24 @@
   "videos": [],
   "status": "pending",
   "title": "",
-  "note": ""
+  "note": "",
+  "links": [
+    {
+      "service": "x",
+      "url": "https://x.com/petit_tama3/status/2128150989794349506"
+    },
+    {
+      "service": "instagram",
+      "url": "https://www.instagram.com/p/Dgc43xFkU7x/"
+    },
+    {
+      "service": "threads",
+      "url": "https://www.threads.com/@suzuki.nobuko.koto/post/Dgc45qnIC3O"
+    }
+  ],
+  "buffer_ids": [
+    "6b103aa1d6a04e456adc2f9f",
+    "6b103aace614dbf9f27d68e7",
+    "6b103aafe614dbf9f27d6c9f"
+  ]
 }

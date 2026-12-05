@@ -1,9 +1,21 @@
 {
-  "started_at": "2026-12-05T14:47:00+09:00",
+  "started_at": "2026-12-05T15:04:02+09:00",
+  "source": "buffer",
   "status": "ok",
-  "fetched": 15,
-  "new_posts": 15,
-  "photos": 8,
+  "fetched": 24,
+  "new_posts": 1,
+  "updated_posts": 13,
+  "photos": 1,
   "error": null,
-  "finished_at": "2026-12-05T14:47:02+09:00"
+  "x": {
+    "started_at": "2026-12-05T15:04:02+09:00",
+    "status": "ok",
+    "fetched": 0,
+    "new_posts": 0,
+    "photos": 0,
+    "error": null,
+    "finished_at": "2026-12-05T15:04:02+09:00"
+  },
+  "finished_at": "2026-12-05T15:04:02+09:00",
+  "new_posts_buffer": 1
 }
