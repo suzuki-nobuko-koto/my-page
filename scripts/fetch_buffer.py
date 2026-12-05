@@ -20,6 +20,8 @@ GitHub Actions から週1回実行する想定（.github/workflows/collect-activ
   BUFFER_ORG_ID    … Buffer の組織ID（既定は My organization）
   BUFFER_SINCE     … この日時以降に送信された投稿を取得する（初回のみ使用）
   BUFFER_DRY_RUN=1 … 取得だけしてファイルは書かない（件数とまとめ方を表示）
+  X_BEARER_TOKEN   … X アプリで直接投稿したもので Buffer が写真を返さなかった投稿だけ、
+                     X API で写真と本文を取り直す（1件約0.001ドル）。未設定なら note に書くだけ
 """
 from __future__ import annotations
 
@@ -181,6 +183,31 @@ def asset_rank(p: dict) -> tuple:
     return (2, SERVICE_ORDER[p["channelService"]])
 
 
+def x_lookup(tid: str) -> tuple[str, list[dict]] | None:
+    """X API で1件だけ取り直す（本文の t.co を元に戻し、写真・動画の情報を得る）。"""
+    if not os.environ.get("X_BEARER_TOKEN", "").strip():
+        return None
+    import fetch_x   # 同じフォルダの X 用スクリプト（API 呼び出しと本文の整形を再利用）
+    res = fetch_x.api_get(f"/tweets/{tid}", {
+        "tweet.fields": "created_at,entities,attachments,referenced_tweets,note_tweet",
+        "expansions": "attachments.media_keys",
+        "media.fields": "type,url,preview_image_url,width,height,alt_text",
+    })
+    t = res.get("data")
+    if not t:
+        return None
+    media = {m["media_key"]: m for m in res.get("includes", {}).get("media", [])}
+    assets = []
+    for key in t.get("attachments", {}).get("media_keys", []):
+        m = media.get(key) or {}
+        if m.get("type") == "photo" and m.get("url"):
+            assets.append({"type": "image", "source": m["url"], "image": {"altText": m.get("alt_text", "")}})
+        elif m.get("preview_image_url"):
+            assets.append({"type": "video", "thumbnail": m["preview_image_url"], "source": ""})
+    text, _quoted = fetch_x.clean_text(t)
+    return text, assets
+
+
 def download(url: str) -> bytes:
     if "pbs.twimg.com/media/" in url and "?" not in url:
         url += "?name=large"
@@ -243,8 +270,21 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
     text_src = next((m for m in group if m["via"] == "buffer"), group[0])
     text = text_src["text"].strip()
     best = min(group, key=asset_rank)
-    photos, videos, note = [], [], []
-    for i, a in enumerate(best.get("assets", []), 1):
+    assets, note = best.get("assets", []), []
+    xs = next((m for m in group if m["channelService"] == "twitter" and x_id(m)), None)
+    if not assets and xs and TCO_RE.search(xs["text"]):   # 直接投稿で Buffer が写真を返さなかった
+        try:
+            hit = x_lookup(x_id(xs))
+        except Exception as e:
+            hit = None
+            log(f"  X API での取り直しに失敗 {x_id(xs)}: {e}")
+        if hit:
+            x_text, assets = hit
+            if text_src is xs:
+                text = x_text
+            result["x_lookups"] = result.get("x_lookups", 0) + 1
+    photos, videos = [], []
+    for i, a in enumerate(assets, 1):
         dest = IMG_DIR / f"{created:%Y}" / f"{created:%m}" / f"{pid}-{i}.jpg"
         rel = dest.relative_to(ROOT).as_posix()
         try:
@@ -264,7 +304,7 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
         except Exception as e:  # 写真1枚の失敗で全体を止めない
             log(f"  写真の取得に失敗 {pid}-{i}: {e}")
             note.append(f"写真{i}枚目の取得に失敗")
-    if (photos or videos) and text_src["via"] != "buffer":
+    if (photos or videos) and text_src["via"] != "buffer" and TCO_RE.search(text):
         text = TRAILING_TCO_RE.sub("", text).strip()
     elif not (photos or videos) and TCO_RE.search(text):
         note.append("写真やリンクが取れていない可能性あり（元の投稿を確認）")

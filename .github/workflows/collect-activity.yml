@@ -56,6 +56,7 @@ jobs:
         id: fetch
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}   # 写真が欠けた直接投稿だけ X API で取り直す（任意）
         run: |
           python scripts/fetch_buffer.py || { echo "::error title=Buffer から投稿を取得::$(python -c "import json;print(json.load(open('activity/last-run.json')).get('error'))" 2>/dev/null)"; exit 1; }
 

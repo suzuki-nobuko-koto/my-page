@@ -5,7 +5,9 @@
 1. **収集**：GitHub Actions（`.github/workflows/collect-activity.yml`）が毎週月曜 6:00 に
    `scripts/fetch_buffer.py` を実行し、Buffer から X・Instagram・Threads の送信済み投稿を取得します。
    同じ内容を3つの SNS に送った投稿は 1 件にまとめ、それぞれへのリンクを付けます。
-   X アプリで直接投稿したものも取得できますが、写真が欠けることがあります（`note` に書かれます）。
+   X アプリで直接投稿したものも取得できますが、Buffer が写真を返さないことがあります。その投稿だけは
+   X API で写真と本文を取り直します（Secrets に `X_BEARER_TOKEN` がある場合。1件約0.001ドル）。
+   取り直せなかったときは `note` に書かれます。
    結果は `activity-draft` ブランチにコミットされ、main 向けのプルリクエストができます。
 2. **選定**：各投稿の `status` を決め、必要ならタイトルを付けます（Claude が下書きします）。
 3. **生成**：`python3 scripts/build_activity.py` で `activity/index.html` と、トップページの「最新の活動報告」を作り直します。
@@ -23,7 +25,7 @@
 無料プランの API 上限は 1 チャンネル 30 日で 1,000 回です。週1回の実行で使うのは数回です。
 
 2026-11-30 までの投稿は X API（`scripts/fetch_x.py`、現在は使っていません）で取得したものです。
-X API を使わなくなったら、Secrets の `X_BEARER_TOKEN` は削除してかまいません。
+`X_BEARER_TOKEN` を削除すると X API は一切使わなくなります（費用ゼロ。ただし上の写真の取り直しはしない）。
 
 ## ファイル
 
