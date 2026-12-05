@@ -56,7 +56,9 @@ SERVICE_ORDER = {"twitter": 0, "instagram": 1, "threads": 2}
 SERVICE_KEY = {"twitter": "x", "instagram": "instagram", "threads": "threads"}
 X_STATUS_RE = re.compile(r"/status/(\d+)")
 URL_RE = re.compile(r"https?://\S+")
-TCO_RE = re.compile(r"\s*https://t\.co/\w+")
+# X で直接投稿したものは、写真・動画用の t.co が本文の最後に付く（途中のリンクは残す）
+TRAILING_TCO_RE = re.compile(r"\s*https://t\.co/\w+\s*$")
+TCO_RE = re.compile(r"https://t\.co/\w+")
 
 QUERY = """
 query {
@@ -126,6 +128,11 @@ def parse_time(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(JST)
 
 
+def posted_at(p: dict) -> dt.datetime:
+    """実際に公開された日時（sentAt）。ない場合だけ予定日時（dueAt）。"""
+    return parse_time(p.get("sentAt") or p["dueAt"])
+
+
 def norm(text: str) -> str:
     """まとめるための比較用の本文（URL・#・空白を除く。Threads は # が1つしか付けられないため）。"""
     return re.sub(r"\s+", "", URL_RE.sub("", text or "").replace("#", ""))
@@ -146,14 +153,14 @@ def x_id(p: dict) -> str:
 
 def group_posts(posts: list[dict]) -> list[list[dict]]:
     groups: list[list[dict]] = []
-    for p in sorted(posts, key=lambda p: p["dueAt"]):
+    for p in sorted(posts, key=posted_at):
         if p["channelService"] not in SERVICE_ORDER:
             continue
-        t, key = parse_time(p["dueAt"]), norm(p["text"])
+        t, key = posted_at(p), norm(p["text"])
         window = GROUP_WINDOW if key else dt.timedelta(minutes=10)
         for g in groups:
             g0 = g[0]
-            if (norm(g0["text"]) == key and abs(parse_time(g0["dueAt"]) - t) <= window
+            if (norm(g0["text"]) == key and abs(posted_at(g0) - t) <= window
                     and p["channelService"] not in {m["channelService"] for m in g}):
                 g.append(p)
                 break
@@ -214,11 +221,15 @@ def existing_posts() -> list[tuple[Path, dict]]:
 def find_existing(group: list[dict], existing: list[tuple[Path, dict]]) -> tuple[Path, dict] | None:
     ids = {m["id"] for m in group}
     xids = {x_id(m) for m in group} - {""}
-    key, t = norm(group[0]["text"]), parse_time(group[0]["dueAt"])
+    key, t = norm(group[0]["text"]), posted_at(group[0])
+    services = {SERVICE_KEY[m["channelService"]] for m in group}
     for f, d in existing:
         if ids & set(d.get("buffer_ids", [])) or d.get("id") in xids:
             return f, d
     for f, d in existing:          # X API 時代のファイルや、後から別の SNS に送った分
+        have = {l["service"] for l in d.get("links") or []} or ({"x"} if d.get("url") else set())
+        if have & services:        # 同じ SNS の投稿がすでにあるなら、本文が同じでも別の投稿
+            continue
         if key and norm(d.get("text", "")) == key and abs(dt.datetime.fromisoformat(d["created_at"]) - t) <= GROUP_WINDOW:
             return f, d
     return None
@@ -226,7 +237,7 @@ def find_existing(group: list[dict], existing: list[tuple[Path, dict]]) -> tuple
 
 def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
     group = sorted(group, key=lambda m: SERVICE_ORDER[m["channelService"]])
-    created = min(parse_time(m["dueAt"]) for m in group)
+    created = min(posted_at(m) for m in group)
     pid = next((x_id(m) for m in group if x_id(m)), "") or min(m["id"] for m in group)
     # 本文：Buffer から送ったもの（X → Instagram → Threads の順）を優先。直接投稿の X は写真の t.co を含むことがある
     text_src = next((m for m in group if m["via"] == "buffer"), group[0])
@@ -253,9 +264,9 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
         except Exception as e:  # 写真1枚の失敗で全体を止めない
             log(f"  写真の取得に失敗 {pid}-{i}: {e}")
             note.append(f"写真{i}枚目の取得に失敗")
-    if photos or videos:
-        text = TCO_RE.sub("", text).strip()
-    elif TCO_RE.search(text):
+    if (photos or videos) and text_src["via"] != "buffer":
+        text = TRAILING_TCO_RE.sub("", text).strip()
+    elif not (photos or videos) and TCO_RE.search(text):
         note.append("写真やリンクが取れていない可能性あり（元の投稿を確認）")
     links = [{"service": SERVICE_KEY[m["channelService"]], "url": link_of(m)} for m in group if link_of(m)]
     rec = {
