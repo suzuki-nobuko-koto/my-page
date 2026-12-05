@@ -32,6 +32,7 @@
       --white: #ffffff;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -358,10 +359,8 @@
     .flyer-item > a { display: block; text-decoration: none; transition: transform .2s; }
     .flyer-item > a:hover { transform: translateY(-4px); }
     .flyer-item .flyer-sheet { box-shadow: 0 18px 40px rgba(43,127,212,.2); }
-    .flyer-item figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; color: var(--blue-deep); }
+    .flyer-item figcaption { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; color: var(--blue-deep); }
     .flyer-item figcaption .side { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.15rem; }
-    .flyer-dl { font-size: .88rem; color: var(--pink-deep); text-decoration: none; border: 2px solid var(--pink-soft); background: var(--white); padding: 4px 14px; border-radius: 999px; }
-    .flyer-dl:hover { background: var(--pink-soft); }
     .flyer-note { text-align: center; margin: 26px 0 0; font-size: .88rem; color: var(--muted); }
 
     /* ===== 未記入の目印（公開前に消す） ===== */
@@ -383,8 +382,8 @@
         <ul>
           <li><a href="#flyer">チラシ</a></li>
           <li><a href="#message">想い</a></li>
-          <li><a href="#policy">取り組み</a></li>
-          <li><a href="#report">区政レポート</a></li>
+          <!-- 非表示中: <li><a href="#policy">取り組み</a></li> -->
+          <!-- 非表示中: <li><a href="#report">区政レポート</a></li> -->
           <li><a href="#action">活動</a></li>
           <li><a href="#profile">プロフィール</a></li>
           <li><a class="cta" href="#contact">ご意見を送る</a></li>
@@ -456,13 +455,13 @@
             <a href="img/flyer/flyer-front.jpg" target="_blank" rel="noopener" aria-label="チラシ表面を大きく表示">
               <div class="flyer-sheet"><img src="img/flyer/flyer-front-900.jpg" alt="チラシ表面。鈴木のぶこ（日本保守党 江東区政策委員）の写真と「守ろう！江東区を。」の大見出し。守ろう！公平「納めた税金は、まじめな区民のために！」、守ろう！命「データセンターも自転車も、区民の命が最優先！」、守ろう！暮らし「住民の合意なき建設は許さない。」。二人の参議院議員と連携強化、北村晴男・百田尚樹の写真。江東区から日本を豊かに、強く。日本保守党" width="900" height="1281" loading="lazy"></div>
             </a>
-            <figcaption><span class="side">表面</span><a class="flyer-dl" href="img/flyer/flyer-front.jpg" download="suzuki-nobuko-flyer-front.jpg">画像を保存</a></figcaption>
+            <figcaption><span class="side">表面</span></figcaption>
           </figure>
           <figure class="flyer-item reveal">
             <a href="img/flyer/flyer-back.jpg" target="_blank" rel="noopener" aria-label="チラシ裏面を大きく表示">
               <div class="flyer-sheet"><img src="img/flyer/flyer-back-900.jpg" alt="チラシ裏面。「鈴木のぶこの重点政策」として、守ろう！公平「税金は、まじめに納める区民のために使います。」、守ろう！命「住宅地のデータセンターや自転車の危険に、ルールで備えます。」、守ろう！暮らし「住民の合意なき建設は許さない。ルールを条例で定めます。」の各項目。日本保守党の紹介と、「はじめまして鈴木のぶこです！」のプロフィール、XとInstagramのQRコード" width="900" height="1278" loading="lazy"></div>
             </a>
-            <figcaption><span class="side">裏面</span><a class="flyer-dl" href="img/flyer/flyer-back.jpg" download="suzuki-nobuko-flyer-back.jpg">画像を保存</a></figcaption>
+            <figcaption><span class="side">裏面</span></figcaption>
           </figure>
         </div>
         <p class="flyer-note reveal">画像をタップすると大きく表示されます。</p>
@@ -489,7 +488,7 @@
 
 
     <!-- ===== 取り組み ===== -->
-    <section class="sec policy" id="policy">
+    <section class="sec policy" id="policy" hidden>
       <div class="wrap">
         <div class="sec-head reveal"><span class="en">POLICY</span><h2>取り組みたいこと</h2></div>
         <div class="cards">
@@ -528,7 +527,7 @@
     </section>
 
     <!-- ===== 区政レポート ===== -->
-    <section class="sec report" id="report">
+    <section class="sec report" id="report" hidden>
       <div class="wrap">
         <div class="sec-head reveal"><span class="en">REPORT</span><h2>江東区の財政 ここが「穴」だ</h2></div>
         <p class="report-lead reveal">今は元気。でも、外からの力に弱い。区の公開資料を読み込み、見えてきた6つの「穴」をやさしくまとめました。</p>
@@ -563,10 +562,6 @@
     <section class="sec action" id="action">
       <div class="wrap">
         <div class="sec-head reveal"><span class="en">ACTION</span><h2>現場で動いています</h2></div>
-        <figure class="action-photo reveal">
-          <img src="img/activity-street.jpg" alt="江東区内で日本保守党ののぼりを立て、仲間と街頭活動をする様子" width="1400" height="1050">
-          <figcaption>江東区内での街頭活動</figcaption>
-        </figure>
         <!-- ACTIVITY:START -->
         <div class="act-latest reveal">
           <h3>最新の活動報告</h3>
@@ -642,8 +637,8 @@
         <div class="contact-grid reveal">
           <a href="mailto:suzuki.nobuko.koto@gmail.com"><span class="ico">✉</span><span class="addr">suzuki.nobuko.koto<wbr>@gmail.com</span><small>メールで送る</small></a>
           <a href="https://x.com/petit_tama3" target="_blank" rel="noopener"><span class="ico">𝕏</span><span class="addr">@petit_tama3</span><small>X（旧Twitter）で発信中</small></a>
-          <a href="https://www.instagram.com/petit_tama3/" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="addr">@petit_tama3</span><small>Instagram</small></a>
-          <a href="https://www.threads.com/@petit_tama3" target="_blank" rel="noopener"><span class="ico" style="font-weight:700">@</span><span class="addr">@petit_tama3</span><small>Threads</small></a>
+          <a href="https://www.instagram.com/suzuki.nobuko.koto/" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="addr">@suzuki.nobuko<wbr>.koto</span><small>Instagram</small></a>
+          <a href="https://www.threads.com/@suzuki.nobuko.koto" target="_blank" rel="noopener"><span class="ico" style="font-weight:700">@</span><span class="addr">@suzuki.nobuko<wbr>.koto</span><small>Threads</small></a>
         </div>
       </div>
       <div class="sg-foot" aria-hidden="true"></div>
