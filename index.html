@@ -7,8 +7,10 @@
   <meta name="description" content="日本保守党 東京都江東区 政策委員 鈴木伸子（すずき のぶこ）公式サイト。江東区生まれ江東区育ち。現場の声を聞き、事実を確かめることから始めます。">
   <meta property="og:title" content="鈴木のぶこ｜日本保守党 東京都江東区 政策委員">
   <meta property="og:description" content="江東区から、日本を豊かに、強く。現場の声を聞き、事実を確かめる政治を。">
-  <meta property="og:image" content="img/activity-street.jpg">
+  <meta property="og:image" content="https://www.nobuko.link/img/activity-street.jpg">
+  <meta property="og:url" content="https://www.nobuko.link/">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -93,11 +95,10 @@
       text-shadow: 0 3px 18px rgba(31,99,176,.35);
     }
     .hero .catch em {
-      font-style: normal; color: var(--white); position: relative; z-index: 0; padding: 0 .1em;
-    }
-    .hero .catch em::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: .08em; height: .42em; z-index: -1;
-      background: var(--pink); border-radius: 999px; opacity: .9;
+      /* 複数行にまたがっても各行に下線が付くように、背景で引く */
+      font-style: normal; color: var(--white); padding: 0 .1em;
+      background: linear-gradient(transparent 62%, rgba(240,127,163,.9) 62%, rgba(240,127,163,.9) 92%, transparent 92%);
+      -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: .2em;
     }
     .name-block { margin-bottom: 34px; }
     .name-block .name { display: block; font-family: "Zen Maru Gothic", sans-serif; font-size: clamp(2.8rem, 7vw, 4.6rem); font-weight: 900; line-height: 1.1; letter-spacing: .08em; }
@@ -403,12 +404,11 @@
             <span class="pill accent">日本保守党</span>
             <span class="pill">東京都江東区 政策委員</span>
           </div>
-          <h1 class="catch">課題は、<br>机上ではなく<br><em>現場</em>にある。</h1>
+          <h1 class="catch"><em>江東区から<br>日本を豊かに、<br>強く。</em></h1>
           <div class="name-block">
             <span class="name">鈴木のぶこ</span>
             <span class="kana en">SUZUKI NOBUKO</span>
           </div>
-          <p class="slogan">江東区から<br>日本を豊かに、強く。</p>
           <div class="btns">
             <a class="btn primary" href="#flyer">チラシを見る →</a>
             <a class="btn soft" href="#contact">ご意見を送る</a>
@@ -478,7 +478,7 @@
           </div>
           <div class="message reveal">
             <p>私は江東区で生まれ、江東区で育ちました。この街の景色も、ここで暮らす人たちの毎日も、ずっとすぐそばで見てきました。</p>
-            <p>民間企業では28年間働き、管理職として組織の運営と人材の育成に携わってきました。その中で学んだのは、<strong>課題は机上では見つからない</strong>ということです。現場に足を運び、声を聞き、数字や記録で事実を確かめる。問題を解決するための第一歩は、いつもそこにありました。</p>
+            <p>民間企業では28年間働き、管理職として組織の運営と人材の育成に携わってきました。現場に足を運び、声を聞き、数字や記録で事実を確かめる。問題を解決するための第一歩は、いつもそこにありました。</p>
             <p>区政も同じだと考えています。区が何を把握し、何を把握していないのか。区民に十分な説明がされているのか。私は自ら区へ<strong>情報公開請求</strong>を行い、事実を一つずつ確かめるところから活動を始めました。</p>
             <p>声の大きな人だけでなく、<strong>普通に暮らす区民一人ひとり</strong>が安心して暮らせる江東区へ。生まれ育ったこの街のために、力を尽くします。</p>
           </div>
