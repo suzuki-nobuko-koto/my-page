@@ -1,7 +1,11 @@
 {
   "id": "6b10c02539a05e26245dca64",
-  "url": "https://www.instagram.com/p/Dgd6FQbjgdX/",
+  "url": "https://x.com/petit_tama3/status/2128293562685293026",
   "links": [
+    {
+      "service": "x",
+      "url": "https://x.com/petit_tama3/status/2128293562685293026"
+    },
     {
       "service": "instagram",
       "url": "https://www.instagram.com/p/Dgd6FQbjgdX/"
@@ -24,9 +28,9 @@
     }
   ],
   "videos": [],
-  "status": "pending",
-  "title": "",
-  "note": "",
+  "status": "published",
+  "title": "住吉駅で温かいご挨拶をいただきました",
+  "note": "江東区での活動の報告。X 版（2128293562685293026）のリンクを追加。写真の一般の方の顔はぼかし済み",
   "source": "buffer",
   "buffer_ids": [
     "6b10c02539a05e26245dca64",
