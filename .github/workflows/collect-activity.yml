@@ -1,6 +1,6 @@
-# Buffer の送信済み投稿（X・Instagram・Threads）を集めて、活動報告の下書きを作る
+# X・Instagram・Threads の投稿を集めて、活動報告の下書きを作る
 #
-# - 以前は X API（従量課金）から取得していたが、Buffer API（無料プランで利用可）に切り替えた
+# - X は X API（従量課金・自分の投稿は1件約0.001ドル）、Instagram・Threads は Buffer API（無料）から取る
 # - 毎週月曜 6:00（日本時間）に自動実行。Actions 画面の「Run workflow」で手動実行も可
 # - 結果は activity-draft ブランチにコミットし、main 向けのプルリクエストを作る
 # - 掲載するかどうかは activity/posts/*.json の status で決める（pending / published / hidden）
@@ -52,11 +52,22 @@ jobs:
       - name: 依存ライブラリ
         run: pip install --quiet pillow
 
+      # X は X API で取る（Buffer は X の投稿を一部返さないことがあるため）。
+      # Secrets に X_BEARER_TOKEN がなければ飛ばす（費用ゼロ。ただし X の取りこぼしがありうる）
+      - name: X から投稿を取得
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: |
+          if [ -z "$X_BEARER_TOKEN" ]; then echo "X_BEARER_TOKEN がないので飛ばします"; exit 0; fi
+          python scripts/fetch_x.py || { echo "::error title=X から投稿を取得::$(python -c "import json;print(json.load(open('activity/last-run.json')).get('error'))" 2>/dev/null)"; exit 1; }
+
+      # Instagram・Threads（と X）は Buffer から取る。X で取得済みの投稿には、ほかの SNS へのリンクを足す
       - name: Buffer から投稿を取得
         id: fetch
+        if: always()
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}   # 写真が欠けた直接投稿だけ X API で取り直す（任意）
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: |
           python scripts/fetch_buffer.py || { echo "::error title=Buffer から投稿を取得::$(python -c "import json;print(json.load(open('activity/last-run.json')).get('error'))" 2>/dev/null)"; exit 1; }
 
@@ -74,7 +85,7 @@ jobs:
             echo "変更なし"
           else
             NEW=$(python -c "import json;print(json.load(open('activity/last-run.json')).get('new_posts',0))")
-            git commit -m "活動報告: Buffer から投稿を取得（新規 ${NEW} 件）"
+            git commit -m "活動報告: SNS の投稿を取得（新規 ${NEW} 件）"
             git push origin activity-draft 2> push.err || { echo "::error title=プッシュ::$(tr '\n' ' ' < push.err)"; exit 1; }
           fi
 
@@ -90,5 +101,5 @@ jobs:
              [ -n "$(git log origin/main..origin/activity-draft --oneline)" ]; then
             gh pr create --base main --head activity-draft \
               --title "活動報告の下書き（SNS の新しい投稿）" \
-              --body "Buffer（X・Instagram・Threads）から取得した投稿の下書きです。activity/posts/*.json の status を published にした投稿だけが掲載されます。確認してマージすると公開されます。"
+              --body "X・Instagram・Threads から取得した投稿の下書きです。activity/posts/*.json の status を published にした投稿だけが掲載されます。確認してマージすると公開されます。"
           fi

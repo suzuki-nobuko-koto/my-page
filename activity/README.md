@@ -2,12 +2,14 @@
 
 ## 仕組み
 
-1. **収集**：GitHub Actions（`.github/workflows/collect-activity.yml`）が毎週月曜 6:00 に
-   `scripts/fetch_buffer.py` を実行し、Buffer から X・Instagram・Threads の送信済み投稿を取得します。
-   同じ内容を3つの SNS に送った投稿は 1 件にまとめ、それぞれへのリンクを付けます。
-   X アプリで直接投稿したものも取得できますが、Buffer が写真を返さないことがあります。その投稿だけは
-   X API で写真と本文を取り直します（Secrets に `X_BEARER_TOKEN` がある場合。1件約0.001ドル）。
-   取り直せなかったときは `note` に書かれます。
+1. **収集**：GitHub Actions（`.github/workflows/collect-activity.yml`）が毎週月曜 6:00 に次の2つを順に実行します。
+   - `scripts/fetch_x.py`：X API で @petit_tama3 の新しい投稿を取得（自分の投稿の読み取りは1件約0.001ドル）
+   - `scripts/fetch_buffer.py`：Buffer API（無料）で Instagram・Threads・X の送信済み投稿を取得。
+     同じ内容を複数の SNS に送った投稿は 1 件にまとめ、それぞれへのリンクを付けます
+
+   X を X API で取るのは、Buffer が X の投稿を一部返さないことがあるためです（2026-12 に引用ポストで確認）。
+   Secrets から `X_BEARER_TOKEN` を消すと X API は使わず費用ゼロになりますが、X の取りこぼしがありえます。
+   その場合も、Buffer が写真を返さなかった投稿は `note` に書かれます。
    結果は `activity-draft` ブランチにコミットされ、main 向けのプルリクエストができます。
 2. **選定**：各投稿の `status` を決め、必要ならタイトルを付けます（Claude が下書きします）。
 3. **生成**：`python3 scripts/build_activity.py` で `activity/index.html` と、トップページの「最新の活動報告」を作り直します。
@@ -24,8 +26,6 @@
 
 無料プランの API 上限は 1 チャンネル 30 日で 1,000 回です。週1回の実行で使うのは数回です。
 
-2026-11-30 までの投稿は X API（`scripts/fetch_x.py`、現在は使っていません）で取得したものです。
-`X_BEARER_TOKEN` を削除すると X API は一切使わなくなります（費用ゼロ。ただし上の写真の取り直しはしない）。
 
 ## ファイル
 
@@ -33,8 +33,8 @@
 |---|---|
 | `activity/posts/<日付>_<投稿ID>.json` | 投稿1件分のデータ |
 | `img/activity/<年>/<月>/<投稿ID>-<番号>.jpg` | 写真（長辺1600px・位置情報などのEXIFは削除済み） |
-| `activity/state.json` | 前回どこまで取得したか（`buffer_newest_due`。次回はその3日前から取得し、取得済みのものは除く） |
-| `activity/last-run.json` | 直近の実行結果（件数・エラー） |
+| `activity/state.json` | 前回どこまで取得したか（X は `newest_id` より新しい投稿、Buffer は `buffer_newest_due` の3日前から取得し、取得済みのものは除く） |
+| `activity/last-run.json` | 直近の実行結果（件数・エラー。X 分は `x` の中） |
 
 ## 投稿データの項目
 

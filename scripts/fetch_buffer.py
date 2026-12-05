@@ -20,8 +20,10 @@ GitHub Actions から週1回実行する想定（.github/workflows/collect-activ
   BUFFER_ORG_ID    … Buffer の組織ID（既定は My organization）
   BUFFER_SINCE     … この日時以降に送信された投稿を取得する（初回のみ使用）
   BUFFER_DRY_RUN=1 … 取得だけしてファイルは書かない（件数とまとめ方を表示）
-  X_BEARER_TOKEN   … X アプリで直接投稿したもので Buffer が写真を返さなかった投稿だけ、
-                     X API で写真と本文を取り直す（1件約0.001ドル）。未設定なら note に書くだけ
+  X_BEARER_TOKEN   … Buffer が写真や全文を返さなかった X の投稿だけ、X API で取り直す
+                     （1件約0.001ドル）。未設定なら note に書くだけ
+ワークフローでは先に fetch_x.py（X API）を実行し、X の投稿はそちらで漏れなく取る。
+Buffer は X の投稿を一部返さないことがある（引用ポストなどで確認）。
 """
 from __future__ import annotations
 
@@ -355,6 +357,11 @@ def main() -> int:
     started = dt.datetime.now(JST).isoformat(timespec="seconds")
     result = {"started_at": started, "source": "buffer", "status": "ok", "fetched": 0, "new_posts": 0,
               "updated_posts": 0, "photos": 0, "error": None}
+    # 直前に fetch_x.py が動いていれば、その結果も残す（同じワークフローの中で続けて実行する）
+    x_run = load_json(LAST_RUN) if LAST_RUN.exists() else {}
+    if x_run.get("source") is None and x_run.get("started_at") and \
+            dt.datetime.now(JST) - dt.datetime.fromisoformat(x_run["started_at"]) < dt.timedelta(minutes=30):
+        result["x"] = x_run
     try:
         state = load_json(STATE_FILE) if STATE_FILE.exists() else {}
         last = state.get("buffer_newest_due")
@@ -397,6 +404,11 @@ def main() -> int:
     finally:
         if not DRY:
             result["finished_at"] = dt.datetime.now(JST).isoformat(timespec="seconds")
+            if "x" in result:   # コミットメッセージ用の新規件数は X 分と合計する
+                result["new_posts_buffer"] = result["new_posts"]
+                result["new_posts"] += result["x"].get("new_posts", 0)
+                if result["x"].get("status") == "error":
+                    result["status"], result["error"] = "error", f"X: {result['x'].get('error')}"
             save_json(LAST_RUN, result)
     return 0 if result["status"] == "ok" else 1
 
