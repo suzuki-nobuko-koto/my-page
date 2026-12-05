@@ -323,6 +323,41 @@
     .act-card:hover b { color: var(--blue-deep); text-decoration: underline; }
     .act-more { display: inline-block; margin-top: 12px; font-weight: 700; color: var(--pink-deep); text-decoration: none; }
 
+
+    /* ===== チラシ ===== */
+    .hero-flyer { position: relative; display: block; text-decoration: none; color: inherit; transform: rotate(3deg); transition: transform .3s; }
+    .hero-flyer:hover { transform: rotate(1deg) translateY(-6px); }
+    .flyer-sheet {
+      position: relative; aspect-ratio: 1 / 1.414; border-radius: 10px; overflow: hidden; background: var(--white);
+      border: 6px solid var(--white); box-shadow: 0 26px 50px rgba(31,99,176,.35);
+    }
+    .flyer-sheet img { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--white); }
+    .flyer-ph {
+      display: grid; place-items: center; width: 100%; height: 100%; padding: 16px; text-align: center;
+      background: repeating-linear-gradient(135deg, #f0f8fe 0 14px, #ffffff 14px 28px); color: var(--blue); font-weight: 700; font-size: .9rem;
+    }
+    .flyer-new {
+      position: absolute; left: -26px; top: -22px; z-index: 3; width: 118px; height: 118px; border-radius: 50%;
+      display: grid; place-content: center; text-align: center; transform: rotate(-14deg);
+      background: #e2364f; color: var(--white); border: 4px solid var(--white);
+      font-family: "Quicksand", sans-serif; font-weight: 700; font-size: .85rem; letter-spacing: .12em; line-height: 1.25;
+      box-shadow: 0 10px 22px rgba(160,30,60,.35);
+    }
+    .flyer-new b { display: block; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.02rem; letter-spacing: 0; }
+    .flyer { background: var(--cream); padding-top: 24px; }
+    .flyer-lead { text-align: center; max-width: 720px; margin: -20px auto 36px; color: var(--muted); }
+    .flyer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; max-width: 920px; margin: 0 auto; }
+    @media (max-width: 700px) { .flyer-grid { grid-template-columns: 1fr; max-width: 460px; } }
+    .flyer-item { margin: 0; }
+    .flyer-item > a { display: block; text-decoration: none; transition: transform .2s; }
+    .flyer-item > a:hover { transform: translateY(-4px); }
+    .flyer-item .flyer-sheet { box-shadow: 0 18px 40px rgba(43,127,212,.2); }
+    .flyer-item figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; color: var(--blue-deep); }
+    .flyer-item figcaption .side { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.15rem; }
+    .flyer-dl { font-size: .88rem; color: var(--pink-deep); text-decoration: none; border: 2px solid var(--pink-soft); background: var(--white); padding: 4px 14px; border-radius: 999px; }
+    .flyer-dl:hover { background: var(--pink-soft); }
+    .flyer-note { text-align: center; margin: 26px 0 0; font-size: .88rem; color: var(--muted); }
+
     /* ===== 未記入の目印（公開前に消す） ===== */
     .todo { background: #fff3a6; color: #6b5500; border-radius: 6px; padding: 0 6px; font-weight: 700; }
 
@@ -340,6 +375,7 @@
       <a class="logo" href="#top"><small>東京都江東区 政策委員</small>鈴木のぶこ</a>
       <nav>
         <ul>
+          <li><a href="#flyer">チラシ</a></li>
           <li><a href="#message">想い</a></li>
           <li><a href="#policy">取り組み</a></li>
           <li><a href="#report">区政レポート</a></li>
@@ -369,18 +405,19 @@
           </div>
           <p class="slogan">江東区から<br>日本を豊かに、強く。</p>
           <div class="btns">
-            <a class="btn primary" href="#message">想いを読む →</a>
+            <a class="btn primary" href="#flyer">チラシを見る →</a>
             <a class="btn soft" href="#contact">ご意見を送る</a>
           </div>
         </div>
         <div class="photo-frame">
           <div class="disc tex-white" aria-hidden="true"></div>
-          <div class="stamp">守ろう！<b>江東区</b>を。</div>
-          <div class="photo">
-            <!-- 写真ができたら photo 内を <img src="photo.jpg" alt="鈴木のぶこ" style="width:100%;height:100%;object-fit:cover"> に置き換え -->
-            <svg viewBox="0 0 120 150" aria-hidden="true"><circle cx="60" cy="46" r="30" fill="#2b7fd4"/><path d="M8 150c0-32 23-50 52-50s52 18 52 50z" fill="#2b7fd4"/></svg>
-            <span>顔写真をここに<br>（縦長 4:5 推奨）</span>
-          </div>
+          <a class="hero-flyer" href="#flyer">
+            <span class="flyer-new">NEW<b>チラシが<br>できました</b></span>
+            <div class="flyer-sheet">
+              <!-- FLYER-FRONT-HERO: 画像が届いたら <img src="img/flyer/flyer-front.jpg" alt="…"> に置き換え -->
+              <span class="flyer-ph">チラシ表面<br>（画像を準備中）</span>
+            </div>
+          </a>
         </div>
       </div>
       <div class="sg-hero" aria-hidden="true"></div>
@@ -397,6 +434,30 @@
     </div>
     </div>
 
+
+
+    <!-- ===== チラシ ===== -->
+    <section class="sec flyer" id="flyer">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="en">FLYER</span><h2>チラシができました</h2></div>
+        <p class="flyer-lead reveal">鈴木のぶこの想いと取り組みを、チラシにまとめました。表面・裏面をぜひご覧ください。</p>
+        <div class="flyer-grid">
+          <figure class="flyer-item reveal">
+            <a href="img/flyer/flyer-front.jpg" target="_blank" rel="noopener" aria-label="チラシ表面を大きく表示">
+              <div class="flyer-sheet"><span class="flyer-ph">チラシ表面<br>（画像を準備中）</span></div>
+            </a>
+            <figcaption><span class="side">表面</span><a class="flyer-dl" href="img/flyer/flyer-front.jpg" download>画像を保存</a></figcaption>
+          </figure>
+          <figure class="flyer-item reveal">
+            <a href="img/flyer/flyer-back.jpg" target="_blank" rel="noopener" aria-label="チラシ裏面を大きく表示">
+              <div class="flyer-sheet"><span class="flyer-ph">チラシ裏面<br>（画像を準備中）</span></div>
+            </a>
+            <figcaption><span class="side">裏面</span><a class="flyer-dl" href="img/flyer/flyer-back.jpg" download>画像を保存</a></figcaption>
+          </figure>
+        </div>
+        <p class="flyer-note reveal">画像をタップすると大きく表示されます。</p>
+      </div>
+    </section>
 
     <!-- ===== 想い ===== -->
     <section class="sec message-sec" id="message">
@@ -554,7 +615,7 @@
           </div>
           <ol class="timeline reveal">
             <li><span class="when">江東区に生まれる</span>江東区で生まれ、江東区で育つ</li>
-            <li><span class="when"><span class="todo">【年】</span></span><span class="todo">【学歴】</span></li>
+            <!-- 学歴が決まったら追加: <li><span class="when">【年】</span>【学歴】</li> -->
             <li><span class="when">民間企業に28年勤務</span>管理職として組織運営・人材育成に従事</li>
             <li><span class="when">日本保守党の活動に参加</span>党の理念・政策を広める活動に取り組む</li>
             <li><span class="when">現在</span>日本保守党 東京都江東区 政策委員。情報公開請求などを通じて区政の課題に取り組む</li>
