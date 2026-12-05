@@ -1,10 +1,11 @@
-# 鈴木のぶこ（@petit_tama3）の X 投稿を集めて、活動報告の下書きを作る
+# Buffer の送信済み投稿（X・Instagram・Threads）を集めて、活動報告の下書きを作る
 #
+# - 以前は X API（従量課金）から取得していたが、Buffer API（無料プランで利用可）に切り替えた
 # - 毎週月曜 6:00（日本時間）に自動実行。Actions 画面の「Run workflow」で手動実行も可
 # - 結果は activity-draft ブランチにコミットし、main 向けのプルリクエストを作る
 # - 掲載するかどうかは activity/posts/*.json の status で決める（pending / published / hidden）
 # - main にマージすると Cloudflare が自動で公開する
-name: collect-x
+name: collect-activity
 
 on:
   schedule:
@@ -13,11 +14,11 @@ on:
   push:
     branches: [main]
     paths:                       # 収集の仕組みを変えたときは動作確認として1回実行する
-      - scripts/fetch_x.py
-      - .github/workflows/collect-x.yml
+      - scripts/fetch_buffer.py
+      - .github/workflows/collect-activity.yml
 
 concurrency:
-  group: collect-x
+  group: collect-activity
   cancel-in-progress: false
 
 permissions:
@@ -51,12 +52,12 @@ jobs:
       - name: 依存ライブラリ
         run: pip install --quiet pillow
 
-      - name: X から投稿を取得
+      - name: Buffer から投稿を取得
         id: fetch
         env:
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          python scripts/fetch_x.py || { echo "::error title=X から投稿を取得::$(python -c "import json;print(json.load(open('activity/last-run.json')).get('error'))" 2>/dev/null)"; exit 1; }
+          python scripts/fetch_buffer.py || { echo "::error title=Buffer から投稿を取得::$(python -c "import json;print(json.load(open('activity/last-run.json')).get('error'))" 2>/dev/null)"; exit 1; }
 
       - name: 活動報告ページを生成
         if: always()
@@ -72,7 +73,7 @@ jobs:
             echo "変更なし"
           else
             NEW=$(python -c "import json;print(json.load(open('activity/last-run.json')).get('new_posts',0))")
-            git commit -m "活動報告: X の投稿を取得（新規 ${NEW} 件）"
+            git commit -m "活動報告: Buffer から投稿を取得（新規 ${NEW} 件）"
             git push origin activity-draft 2> push.err || { echo "::error title=プッシュ::$(tr '\n' ' ' < push.err)"; exit 1; }
           fi
 
@@ -87,6 +88,6 @@ jobs:
              [ -z "$(gh pr list --head activity-draft --state open --json number --jq '.[0].number')" ] && \
              [ -n "$(git log origin/main..origin/activity-draft --oneline)" ]; then
             gh pr create --base main --head activity-draft \
-              --title "活動報告の下書き（X の新しい投稿）" \
-              --body "X から取得した投稿の下書きです。activity/posts/*.json の status を published にした投稿だけが掲載されます。確認してマージすると公開されます。"
+              --title "活動報告の下書き（SNS の新しい投稿）" \
+              --body "Buffer（X・Instagram・Threads）から取得した投稿の下書きです。activity/posts/*.json の status を published にした投稿だけが掲載されます。確認してマージすると公開されます。"
           fi

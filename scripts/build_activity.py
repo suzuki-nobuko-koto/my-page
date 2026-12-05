@@ -30,7 +30,8 @@ def load_posts() -> list[dict]:
         p = json.loads(f.read_text(encoding="utf-8"))
         if p.get("status") == "published":
             posts.append(p)
-    posts.sort(key=lambda p: int(p["id"]), reverse=True)
+    # 新しい順。X の投稿IDは数字、Buffer の投稿IDは英数字なので、日時で並べる
+    posts.sort(key=lambda p: (dt.datetime.fromisoformat(p["created_at"]), p["id"]), reverse=True)
     return posts
 
 
@@ -70,6 +71,22 @@ def visible_photos(p: dict) -> list[dict]:
     return [ph for ph in p.get("photos", []) if not ph.get("hidden")]
 
 
+LINK_LABEL = {"x": "𝕏 元の投稿を見る →", "instagram": "Instagram で見る →", "threads": "Threads で見る →"}
+
+
+def links_of(p: dict) -> list[dict]:
+    """元の投稿へのリンク。Buffer から取得した投稿は SNS ごとのリンクを持つ。古いデータは X のリンクだけ。"""
+    return p.get("links") or ([{"service": "x", "url": p["url"]}] if p.get("url") else [])
+
+
+def links_html(p: dict) -> str:
+    out = [f'<a class="src" href="{html.escape(l["url"])}" target="_blank" rel="noopener">{LINK_LABEL.get(l["service"], "元の投稿を見る →")}</a>'
+           for l in links_of(p)]
+    if p.get("quoted_url"):
+        out.append(f'<a class="src" href="{html.escape(p["quoted_url"])}" target="_blank" rel="noopener">引用元の投稿を見る →</a>')
+    return "".join(out)
+
+
 def media_html(p: dict, prefix: str) -> str:
     items = []
     for ph in visible_photos(p):
@@ -77,7 +94,7 @@ def media_html(p: dict, prefix: str) -> str:
         items.append(f'<a href="{prefix}{ph["src"]}" target="_blank"><img src="{prefix}{ph["src"]}" alt="{alt}" '
                      f'width="{ph["width"]}" height="{ph["height"]}" loading="lazy"></a>')
     for v in p.get("videos", []):
-        items.append(f'<a class="video" href="{html.escape(p["url"])}" target="_blank" rel="noopener" aria-label="Xで動画を見る">'
+        items.append(f'<a class="video" href="{html.escape(p["url"])}" target="_blank" rel="noopener" aria-label="元の投稿で動画を見る">'
                      f'<img src="{prefix}{v["poster"]}" alt="動画のサムネイル" width="{v["width"]}" height="{v["height"]}" loading="lazy"></a>')
     if not items:
         return ""
@@ -164,7 +181,7 @@ ARTICLE = """    <article id="p{id}">
       <h2>{title}</h2>
       <p class="body">{body}</p>
       {media}
-      <div class="links"><a class="src" href="{url}" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a>{quoted}</div>
+      <div class="links">{links}</div>
     </article>"""
 
 CARD = """          <a class="act-card" href="activity/#p{id}">
@@ -176,8 +193,7 @@ def build() -> None:
     posts = load_posts()
     items = "\n".join(ARTICLE.format(
         id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)),
-        body=rich(p.get("text", "")), media=media_html(p, "../"), url=html.escape(p["url"]),
-        quoted=(f'<a class="src" href="{html.escape(p["quoted_url"])}" target="_blank" rel="noopener">引用元の投稿を見る →</a>' if p.get("quoted_url") else ""),
+        body=rich(p.get("text", "")), media=media_html(p, "../"), links=links_html(p),
     ) for p in posts) or '    <p class="empty">活動報告は準備中です。</p>'
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(PAGE.format(band=band_css(), items=items), encoding="utf-8")
