@@ -183,8 +183,11 @@ def asset_rank(p: dict) -> tuple:
     return (2, SERVICE_ORDER[p["channelService"]])
 
 
-def x_lookup(tid: str) -> tuple[str, list[dict]] | None:
-    """X API で1件だけ取り直す（本文の t.co を元に戻し、写真・動画の情報を得る）。"""
+def x_lookup(tid: str) -> tuple[str, str, list[dict]] | None:
+    """X API で1件だけ取り直す。戻り値は（本文, 引用元URL, 写真・動画）。
+
+    Buffer は長い投稿を途中で切り、写真や引用元を t.co の短縮URLにしていることがある。
+    """
     if not os.environ.get("X_BEARER_TOKEN", "").strip():
         return None
     import fetch_x   # 同じフォルダの X 用スクリプト（API 呼び出しと本文の整形を再利用）
@@ -204,8 +207,8 @@ def x_lookup(tid: str) -> tuple[str, list[dict]] | None:
             assets.append({"type": "image", "source": m["url"], "image": {"altText": m.get("alt_text", "")}})
         elif m.get("preview_image_url"):
             assets.append({"type": "video", "thumbnail": m["preview_image_url"], "source": ""})
-    text, _quoted = fetch_x.clean_text(t)
-    return text, assets
+    text, quoted = fetch_x.clean_text(t)
+    return text, quoted, assets
 
 
 def download(url: str) -> bytes:
@@ -270,7 +273,7 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
     text_src = next((m for m in group if m["via"] == "buffer"), group[0])
     text = text_src["text"].strip()
     best = min(group, key=asset_rank)
-    assets, note = best.get("assets", []), []
+    assets, note, quoted_url = best.get("assets", []), [], ""
     xs = next((m for m in group if m["channelService"] == "twitter" and x_id(m)), None)
     if not assets and xs and TCO_RE.search(xs["text"]):   # 直接投稿で Buffer が写真を返さなかった
         try:
@@ -279,7 +282,7 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
             hit = None
             log(f"  X API での取り直しに失敗 {x_id(xs)}: {e}")
         if hit:
-            x_text, assets = hit
+            x_text, quoted_url, assets = hit
             if text_src is xs:
                 text = x_text
             result["x_lookups"] = result.get("x_lookups", 0) + 1
@@ -314,9 +317,9 @@ def build_record(group: list[dict], result: dict) -> tuple[Path, dict]:
         "url": links[0]["url"] if links else "",
         "links": links,
         "created_at": created.isoformat(timespec="seconds"),
-        "kind": "post",
+        "kind": "quote" if quoted_url else "post",
         "text": text,
-        "quoted_url": "",
+        "quoted_url": quoted_url,
         "photos": photos,
         "videos": videos,
         "status": "pending",
