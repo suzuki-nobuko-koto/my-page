@@ -254,6 +254,8 @@
     .contact-grid a:hover { transform: translateY(-4px); }
     .contact-grid .ico { font-size: 1.6rem; display: flex; justify-content: center; align-items: center; height: 1.6em; margin-bottom: 4px; color: var(--pink); }
 
+    .ga-note { max-width: 720px; margin: 0 auto 10px; padding: 0 16px; font-size: .72rem; line-height: 1.7; letter-spacing: 0; opacity: .85; }
+    .ga-note a { color: inherit; }
     footer { background: #1f63b0; color: #d4e8f8; padding: 6px 0 30px; text-align: center; font-size: .85rem; letter-spacing: .06em; }
     .contact { padding-bottom: 170px; }
     .contact .sg-foot { position: absolute; left: 0; right: 0; bottom: 0; }
@@ -376,6 +378,7 @@
       .reveal { opacity: 1; transform: none; transition: none; }
     }
   </style>
+  <script src="/js/analytics.js" defer></script>
 </head>
 <body>
   <header id="hdr">
@@ -648,6 +651,7 @@
   </main>
 
   <footer>
+    <p class="ga-note">このサイトでは、アクセス状況を知るために Google アナリティクスを使っています（Cookie を使い、個人を特定しない形でデータを集めます）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの使用について</a></p>
     &copy; <span id="y"></span> 鈴木のぶこ
   </footer>
 

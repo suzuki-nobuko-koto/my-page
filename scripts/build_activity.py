@@ -152,8 +152,11 @@ PAGE = """<!DOCTYPE html>
     .links {{ display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; }}
     .src {{ display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; text-decoration: none; }}
     .empty {{ text-align: center; color: var(--muted); background: #fff; border-radius: 26px; padding: 40px 20px; }}
+    .ga-note {{ max-width: 720px; margin: 0 auto 10px; font-size: .72rem; line-height: 1.7; letter-spacing: 0; }}
+    .ga-note a {{ color: inherit; }}
     footer {{ text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 30px; letter-spacing: .06em; }}
   </style>
+  <script src="/js/analytics.js" defer></script>
 </head>
 <body>
   <header>
@@ -171,7 +174,7 @@ PAGE = """<!DOCTYPE html>
     <p class="lead">街頭活動や区政の調査など、日々の活動を記録しています。</p>
 {items}
   </main>
-  <footer>&copy; 2026 鈴木のぶこ</footer>
+  <footer><p class="ga-note">このサイトでは、アクセス状況を知るために Google アナリティクスを使っています（Cookie を使い、個人を特定しない形でデータを集めます）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの使用について</a></p>&copy; 2026 鈴木のぶこ</footer>
 </body>
 </html>
 """
