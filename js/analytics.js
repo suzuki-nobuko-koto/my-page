@@ -12,7 +12,7 @@
  *   https://www.nobuko.link/?notrack=1 を一度開く（?notrack=0 で元に戻る）。
  */
 (function () {
-  var MEASUREMENT_ID = "G-XXXXXXXXXX";
+  var MEASUREMENT_ID = "G-M0FN31XV2N";
   if (!/^G-[A-Z0-9]+$/.test(MEASUREMENT_ID) || MEASUREMENT_ID === "G-XXXXXXXXXX") return;
 
   try {
