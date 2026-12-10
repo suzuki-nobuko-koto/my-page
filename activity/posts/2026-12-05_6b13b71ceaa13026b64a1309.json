@@ -20,9 +20,9 @@
     }
   ],
   "videos": [],
-  "status": "pending",
+  "status": "hidden",
   "title": "",
-  "note": "",
+  "note": "X の同じ内容の投稿と重複（Buffer から取得）",
   "source": "buffer",
   "buffer_ids": [
     "6b13b71ceaa13026b64a1309"
