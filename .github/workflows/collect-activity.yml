@@ -29,7 +29,7 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -45,7 +45,7 @@ jobs:
             git checkout -B activity-draft origin/main
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -79,7 +79,7 @@ jobs:
         if: always()
         run: |
           trap 'echo "::error title=コミットしてプッシュ（失敗時も実行結果を残す）::失敗したコマンド（$LINENO 行目）: $BASH_COMMAND"' ERR
-          git add activity index.html
+          git add activity index.html sitemap.xml .assetsignore
           if [ -d img/activity ]; then git add img/activity; fi
           if git diff --cached --quiet; then
             echo "変更なし"

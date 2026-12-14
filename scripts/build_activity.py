@@ -18,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "activity" / "posts"
 OUT = ROOT / "activity" / "index.html"
+ASSETSIGNORE = ROOT / ".assetsignore"
+SITEMAP = ROOT / "sitemap.xml"
+SITE = "https://www.nobuko.link"
 HOME = ROOT / "index.html"
 WEEK = "月火水木金土日"
 URL_RE = re.compile(r"https?://[^\s<>\"']+")
@@ -113,6 +116,19 @@ PAGE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>活動報告｜鈴木のぶこ 日本保守党 東京都江東区 政策委員</title>
   <meta name="description" content="日本保守党 東京都江東区 政策委員 鈴木伸子（すずき のぶこ）の活動報告。街頭活動や区政の調査など、日々の活動を記録しています。">
+  <link rel="canonical" href="https://www.nobuko.link/activity/">
+  <meta property="og:site_name" content="鈴木のぶこ 公式サイト">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="活動報告｜鈴木のぶこ 日本保守党 東京都江東区 政策委員">
+  <meta property="og:description" content="街頭活動や区政の調査など、江東区での日々の活動を記録しています。">
+  <meta property="og:url" content="https://www.nobuko.link/activity/">
+  <meta property="og:image" content="https://www.nobuko.link/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@petit_tama3">
+  <script type="application/ld+json">{{"@context": "https://schema.org", "@graph": [{{"@type": "CollectionPage", "@id": "https://www.nobuko.link/activity/", "url": "https://www.nobuko.link/activity/", "name": "活動報告｜鈴木のぶこ", "inLanguage": "ja", "about": {{"@id": "https://www.nobuko.link/#person"}}, "isPartOf": {{"@id": "https://www.nobuko.link/#website"}}}}, {{"@type": "BreadcrumbList", "itemListElement": [{{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://www.nobuko.link/"}}, {{"@type": "ListItem", "position": 2, "name": "活動報告", "item": "https://www.nobuko.link/activity/"}}]}}]}}</script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -217,7 +233,35 @@ def build() -> None:
     if new == src and "<!-- ACTIVITY:START -->" not in src:
         raise SystemExit("index.html に ACTIVITY マーカーがありません")
     HOME.write_text(new, encoding="utf-8")
-    print(f"掲載 {len(posts)} 件 → activity/index.html、トップに {len(cards)} 件")
+    hidden_imgs = write_assetsignore(posts)
+    write_sitemap(posts)
+    print(f"掲載 {len(posts)} 件 → activity/index.html、トップに {len(cards)} 件、非公開の写真 {hidden_imgs} 枚、sitemap.xml")
+
+
+def write_assetsignore(posts: list[dict]) -> int:
+    """掲載していない写真（非掲載・未確認の投稿の写真、hidden の写真）を公開対象から外す。"""
+    used = set()
+    for p in posts:
+        used.update(ph["src"] for ph in visible_photos(p))
+        used.update(v["poster"] for v in p.get("videos", []))
+    imgs = sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "img" / "activity").rglob("*") if f.is_file())
+    hidden = [f"/{x}" for x in imgs if x not in used]
+    src = ASSETSIGNORE.read_text(encoding="utf-8")
+    new = re.sub(r"(# BEGIN unpublished-images\n).*?(# END unpublished-images)",
+                 lambda m: m.group(1) + "".join(h + "\n" for h in hidden) + m.group(2), src, flags=re.S)
+    if "# BEGIN unpublished-images" not in src:
+        raise SystemExit(".assetsignore に unpublished-images の区切りがありません")
+    ASSETSIGNORE.write_text(new, encoding="utf-8")
+    return len(hidden)
+
+
+def write_sitemap(posts: list[dict]) -> None:
+    """検索エンジン向けのサイトマップ。更新日は最新の掲載投稿の日付。"""
+    last = posts[0]["created_at"][:10] if posts else dt.date.today().isoformat()
+    urls = [("/", last, "1.0"), ("/activity/", last, "0.8")]
+    body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for u, d, pr in urls)
+    SITEMAP.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
