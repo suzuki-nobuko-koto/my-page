@@ -1,0 +1,51 @@
+# ==============================================================
+#  Cloudflare に公開しないファイル（書式は .gitignore と同じ）
+#
+#  サイトはリポジトリのフォルダをそのまま公開しているため、
+#  ここに書いたもの以外はすべて URL で開けてしまいます。
+#  スクリプト・内部メモ・掲載しない投稿や写真は必ずここで除外します。
+# ==============================================================
+
+# Git・GitHub の設定
+.git
+.github
+.gitignore
+.assetsignore
+
+# スクリプトと説明書き
+scripts/
+__pycache__/
+*.pyc
+*.md
+push.err
+
+# 活動報告の元データ（掲載しない投稿や選定メモを含む）
+activity/posts/
+activity/*.json
+
+# --- 掲載していない写真（scripts/build_activity.py が自動で書き換えます） ---
+# BEGIN unpublished-images
+/img/activity/2026/10/2116131532373098531-1.jpg
+/img/activity/2026/11/2117412946322350532-1.jpg
+/img/activity/2026/11/2117563744482181605-1.jpg
+/img/activity/2026/11/2118885050771230734-1.jpg
+/img/activity/2026/11/2118885050771230734-2.jpg
+/img/activity/2026/11/2118885050771230734-3.jpg
+/img/activity/2026/11/2119028250743599491-1.jpg
+/img/activity/2026/11/2119323560963698929-1.jpg
+/img/activity/2026/11/2119323560963698929-2.jpg
+/img/activity/2026/11/2119323560963698929-3.jpg
+/img/activity/2026/11/2120476939966165276-1.jpg
+/img/activity/2026/11/2120476939966165276-2.jpg
+/img/activity/2026/11/2120688484889538899-1.jpg
+/img/activity/2026/11/2120688484889538899-2.jpg
+/img/activity/2026/11/2121177556078768595-1.jpg
+/img/activity/2026/11/2121177556078768595-2.jpg
+/img/activity/2026/11/2121451179435520091-1.jpg
+/img/activity/2026/11/2121451179435520091-2.jpg
+/img/activity/2026/11/2121980265740525755-1.jpg
+/img/activity/2026/11/2125422974563991918-1.jpg
+/img/activity/2026/12/2128150989794349506-1.jpg
+/img/activity/2026/12/2128299919446589727-1.jpg
+/img/activity/2026/12/6b13b71ceaa13026b64a1309-1.jpg
+# END unpublished-images

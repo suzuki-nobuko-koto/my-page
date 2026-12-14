@@ -1,0 +1,25 @@
+# ==============================================================
+#  セキュリティ用の HTTP ヘッダー（Cloudflare が全ページに付けます）
+#
+#  Content-Security-Policy で読み込んでよい場所を限定しています。
+#  ・スクリプト … このサイト自身と Google アナリティクスだけ（ページ内の <script> は禁止）
+#  ・フォント   … Google Fonts だけ
+#  外部の埋め込み（YouTube など）を追加するときは、ここに許可を足す必要があります。
+# ==============================================================
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# 写真は投稿ごとにファイル名が変わるので、ブラウザに1週間キャッシュさせて表示を速くする
+/img/*
+  Cache-Control: public, max-age=604800
+
+# 工事中ページは検索結果に出さない
+/maintenance/*
+  X-Robots-Tag: noindex
