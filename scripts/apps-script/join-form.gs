@@ -1,0 +1,62 @@
+/**
+ * サポーター募集ページ（https://www.nobuko.link/join/）の受け口
+ *
+ * 置き場所：スプレッドシート「アンケート集計」の［拡張機能］→［Apps Script］にこのファイルの中身を貼り付ける。
+ * 公開方法：［デプロイ］→［新しいデプロイ］→ 種類「ウェブアプリ」
+ *           実行ユーザー「自分」／アクセスできるユーザー「全員」
+ *           表示された …/exec の URL を js/join.js の ENDPOINT に入れる。
+ * 書き換えたとき：［デプロイを管理］→ 鉛筆 →「新バージョン」で更新すると URL は変わらない。
+ *
+ * 列の並びは会場の紙アンケートを手入力している A〜AF 列と同じ。AG=受付日時、AH=受付方法（Web）。
+ * このファイルは .assetsignore の scripts/ に含まれるので、サイトには公開されない。
+ */
+
+const SHEET_NAME = 'シート1';
+
+function doPost(e) {
+  let d;
+  try {
+    d = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return out('bad request');
+  }
+  const t = v => String(v == null ? '' : v).trim().slice(0, 2000);
+  // 迷惑投稿よけ（人には見えない欄に入力があれば捨てる）と最低限の確認
+  if (t(d.website) || !t(d.name) || (!t(d.phone) && !t(d.email))) return out('ignored');
+
+  // 先頭が = + - @ の文字はスプレッドシートで数式として扱われないよう、文字として入れる
+  const cell = v => (/^[=+\-@]/.test(t(v)) ? "'" + t(v) : t(v));
+  const text = v => (t(v) ? "'" + t(v) : ''); // 電話番号・枚数を数値に変換させない
+  const mark = b => (b === true ? '⚪︎' : '');
+  const x = t(d.x).replace(/^@+/, '');
+
+  const row = [
+    cell(d.name), cell(d.kana), text(d.phone), cell(d.area), cell(d.email), x ? "'@" + x : '', cell(d.age),
+    cell(d.contact), cell(d.contactTime),
+    mark(d.h1), mark(d.h2), mark(d.h3), mark(d.h4), mark(d.h5), mark(d.h6), mark(d.h7), mark(d.h8),
+    cell(d.stations), cell(d.days), cell(d.hours), cell(d.posting),
+    cell(d.s1), cell(d.s2), cell(d.s3), cell(d.s4), cell(d.s5), cell(d.skill),
+    cell(d.themes), cell(d.voice), text(d.posterNum), cell(d.posterAddr), text(d.flyerNum),
+    new Date(), d.source === 'Web' ? 'Web' : '会場'
+  ];
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    if (sh.getMaxColumns() < row.length) sh.insertColumnsAfter(sh.getMaxColumns(), row.length - sh.getMaxColumns());
+    if (sh.getRange('AG1').getValue() === '') sh.getRange('AG1:AH1').setValues([['受付日時', '受付方法']]);
+    sh.appendRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return out('ok');
+}
+
+function doGet() {
+  return out('ok');
+}
+
+function out(s) {
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
+}
