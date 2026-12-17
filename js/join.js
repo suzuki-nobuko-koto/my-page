@@ -108,6 +108,14 @@
     if (!d.phone && !d.email) { msg('携帯番号かメールアドレスのどちらかをご記入ください', true); $('phone').focus(); return; }
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { msg('メールアドレスの形をご確認ください', true); $('email').focus(); return; }
     if (!$('agree').checked) { msg('個人情報の取り扱いへの同意をお願いします', true); $('agree').focus(); return; }
+    // 手元（localhost）で開いたときは送らずに、送る内容をブラウザのコンソールに出して完了画面まで進める
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (local && !ENDPOINT) {
+      console.log('[ローカル確認] 送信される内容', d);
+      $('join').hidden = true; $('done').hidden = false;
+      $('done').querySelector('p').textContent = 'ローカル確認モードのため、実際には送信していません（送る内容はブラウザのコンソールに出しています）。';
+      return;
+    }
     if (!ENDPOINT) { msg('ただいま準備中のため送信できません。お手数ですがメールでご連絡ください。', true); return; }
 
     $('send').disabled = true;
