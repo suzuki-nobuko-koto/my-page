@@ -16,16 +16,21 @@
 // シート名を変えたり並べ替えたりしても送信は止まらない。
 const SHEET_ID = 0;
 
+// 返事は JSON。ページは {ok:true} を受け取ってから「受け付けました」を表示する
 function doPost(e) {
-  let d;
   try {
-    d = JSON.parse(e.postData.contents);
+    return json(save(JSON.parse(e.postData.contents)));
   } catch (err) {
-    return out('bad request');
+    console.error(err);
+    return json({ ok: false, error: 'server' });
   }
+}
+
+function save(d) {
   const t = v => String(v == null ? '' : v).trim().slice(0, 2000);
   // 迷惑投稿よけ（人には見えない欄に入力があれば捨てる）と最低限の確認
-  if (t(d.website) || !t(d.name) || (!t(d.phone) && !t(d.email))) return out('ignored');
+  if (t(d.website)) return { ok: true }; // ボットには成功したように見せて、記録はしない
+  if (!t(d.name) || (!t(d.phone) && !t(d.email))) return { ok: false, error: 'invalid' };
 
   // 先頭が = + - @ の文字はスプレッドシートで数式として扱われないよう、文字として入れる
   const cell = v => (/^[=+\-@]/.test(t(v)) ? "'" + t(v) : t(v));
@@ -52,16 +57,17 @@ function doPost(e) {
     if (sh.getMaxColumns() < row.length) sh.insertColumnsAfter(sh.getMaxColumns(), row.length - sh.getMaxColumns());
     if (sh.getRange('AI1').getValue() === '') sh.getRange('AG1:AI1').setValues([['受付日時', '受付方法', '党員番号']]);
     sh.appendRow(row);
+    SpreadsheetApp.flush(); // 書き込みを確定させてから返事をする
   } finally {
     lock.releaseLock();
   }
-  return out('ok');
+  return { ok: true };
 }
 
 function doGet() {
-  return out('ok');
+  return json({ ok: true });
 }
 
-function out(s) {
-  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }

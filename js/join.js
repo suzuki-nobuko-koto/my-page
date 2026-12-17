@@ -253,15 +253,22 @@
 
     $('send').disabled = true;
     msg('送信しています…');
-    // Apps Script は別のドメインなので、返事は読まずに送るだけにする（no-cors）
-    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
-      .then(function () {
+    // Apps Script がスプレッドシートへの書き込みを終えて {ok:true} を返してから、完了を表示する。
+    // Content-Type を text/plain にすると事前確認（preflight）なしで送れ、返事も読める。
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        clearTimeout(timer);
+        if (!res || res.ok !== true) throw new Error(res && res.error || 'ng');
         if (window.gtag) window.gtag('event', 'join_submit');
         done();
       })
       .catch(function () {
+        clearTimeout(timer);
         $('send').disabled = false;
-        msg('送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。', true);
+        msg('登録を完了できませんでした。入力内容はそのまま残っていますので、時間をおいてもう一度お試しいただくか、メールでご連絡ください。', true);
       });
   });
 
