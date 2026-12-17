@@ -10,7 +10,8 @@
       "src": "img/activity/2026/12/2132121743028343182-1.jpg",
       "width": 1600,
       "height": 962,
-      "alt": ""
+      "alt": "",
+      "hidden": true
     },
     {
       "src": "img/activity/2026/12/2132121743028343182-2.jpg",
@@ -26,9 +27,9 @@
     }
   ],
   "videos": [],
-  "status": "pending",
-  "title": "",
-  "note": "",
+  "status": "published",
+  "title": "江東区の党員の皆様に政策をご説明しました",
+  "note": "江東区での活動の報告（第1回地域党員集会）。集合写真（1枚目）は写っている方の掲載了解を確認できるまで非表示",
   "links": [
     {
       "service": "x",
