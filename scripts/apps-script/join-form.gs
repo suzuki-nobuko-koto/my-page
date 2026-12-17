@@ -7,11 +7,14 @@
  *           表示された …/exec の URL を js/join.js の ENDPOINT に入れる。
  * 書き換えたとき：［デプロイを管理］→ 鉛筆 →「新バージョン」で更新すると URL は変わらない。
  *
+ * 書き込み先はスプレッドシートの「回答一覧」シート。
  * 列の並びは会場の紙アンケートを手入力している A〜AF 列と同じ。AG=受付日時、AH=受付方法（Web）。
  * このファイルは .assetsignore の scripts/ に含まれるので、サイトには公開されない。
  */
 
-const SHEET_NAME = 'シート1';
+// 書き込み先：一番左にあった「回答一覧」シート。名前ではなくシートID（URL末尾の gid=0）で探すので、
+// シート名を変えたり並べ替えたりしても送信は止まらない。
+const SHEET_ID = 0;
 
 function doPost(e) {
   let d;
@@ -43,7 +46,8 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets().find(s => s.getSheetId() === SHEET_ID);
+    if (!sh) throw new Error('書き込み先のシート（gid=' + SHEET_ID + '）が見つかりません');
     if (sh.getMaxColumns() < row.length) sh.insertColumnsAfter(sh.getMaxColumns(), row.length - sh.getMaxColumns());
     if (sh.getRange('AG1').getValue() === '') sh.getRange('AG1:AH1').setValues([['受付日時', '受付方法']]);
     sh.appendRow(row);
