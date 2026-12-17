@@ -50,11 +50,8 @@
     .linkcard:hover { border-color: var(--sky); } .linkcard:hover b { color: var(--blue-deep); text-decoration: underline; }
     .lc-ic { flex: none; width: 88px; display: grid; place-items: center; background: var(--ice); color: var(--blue); } .lc-ic svg { width: 44px; }
     .lc-tx { padding: 12px 16px; min-width: 0; line-height: 1.55; } .lc-tx b { display: block; margin: 2px 0; font-size: .95rem; } .lc-tx small { display: block; color: var(--muted); font-size: .8rem; }
-    .quotecard { display: block; margin-top: 14px; padding: 16px 18px; border: 1.5px solid #d6e9f8; border-left: 6px solid var(--sky); border-radius: 16px; background: var(--ice); text-decoration: none; color: var(--text); line-height: 1.7; }
-    .quotecard:hover { border-color: var(--blue); } .quotecard b { display: block; } .quotecard small { display: block; color: var(--muted); font-size: .8rem; }
-    .quotecard q { display: block; margin: 8px 0; font-weight: 700; quotes: "「" "」"; } .quotecard span { display: block; font-size: .95rem; }
-    .quotecard i { font-style: normal; font-size: .75rem; font-weight: 700; color: #fff; background: var(--blue); border-radius: 99px; padding: 2px 10px; margin-right: 8px; }
-    .quotecard em { display: block; margin-top: 8px; font-style: normal; font-weight: 700; font-size: .85rem; color: var(--blue-deep); }
+    .x-embed { display: block; width: 100%; max-width: 550px; height: 460px; margin-top: 16px; border: 0; }
+    @media (max-width: 560px) { .x-embed { height: 560px; } }
     .cover .media { margin: 4px 0 16px; }
     .media { display: grid; gap: 6px; margin-top: 16px; border-radius: 18px; overflow: hidden; }
     .media.n2, .media.n4 { grid-template-columns: 1fr 1fr; }
@@ -72,6 +69,7 @@
     footer { text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 30px; letter-spacing: .06em; }
   </style>
   <script src="/js/analytics.js" defer></script>
+  <script src="/js/x-embed.js" defer></script>
 </head>
 <body>
   <header>
@@ -91,8 +89,8 @@
       <time datetime="2026-12-14T18:23:03+09:00">2026年12月14日（月）</time>
       <h2>食料品の消費税、来年4月から1%に</h2>
       <p class="body">ついに減税への突破口が開かれました❣️<br><br>消費税導入以来、初めての税率引き下げです。<br>2年間だけとはいえ、これは本当に大きなことです。<br><br>ここまで来るのに、日本保守党は粘り強く減税を訴えてきました。<br>特に北村晴男議員の社会保障国民会議での議論は、ぜひ多くの方に知っていただきたいです。<br><br>たった2人の国会議員でも、政治に風穴を開けることはできるんです。<br>次に目指すのは、「食料品の消費税を恒久的にゼロ」に‼️<br><br>私たちが声を上げ続けることで、政治は変えていけると信じています✊<br><br>＃日本保守党<br>＃日本を豊かに強く</p>
-      
-      <div class="links"><a class="src" href="https://x.com/petit_tama3/status/2132406000145867178" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a><a class="src" href="https://www.threads.com/@suzuki.nobuko.koto/post/Dg7ICwRE8WE" target="_blank" rel="noopener">Threads で見る →</a></div>
+      <iframe class="x-embed" data-tweet="2132364093461811406" src="https://platform.twitter.com/embed/Tweet.html?id=2132364093461811406&amp;lang=ja&amp;dnt=true&amp;theme=light" title="引用元の X の投稿" loading="lazy"></iframe>
+      <div class="links"><a class="src" href="https://x.com/petit_tama3/status/2132406000145867178" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a><a class="src" href="https://www.threads.com/@suzuki.nobuko.koto/post/Dg7ICwRE8WE" target="_blank" rel="noopener">Threads で見る →</a><a class="src" href="https://x.com/hoshuto_jp/status/2132364093461811406" target="_blank" rel="noopener">引用元の投稿を見る →</a></div>
     </article>
     <article id="p2132121743028343182">
       <time datetime="2026-12-13T23:33:31+09:00">2026年12月13日（日）</time>
@@ -105,8 +103,8 @@
       <time datetime="2026-12-12T16:59:36+09:00">2026年12月12日（土）</time>
       <h2>国民は本気で怒らないとダメだ</h2>
       <p class="body">国民は本気で怒らないとダメだ💢💢💢<br>今回のことだけ見ても、保守党を除く政党が何のために政治をしているのかがよくわかったはず。<br>騙されるのは大概にしないと、本当に日本が無くなるよ。<br><br>＃日本保守党</p>
-      <a class="quotecard" href="https://x.com/hoshuto_hyakuta/status/2131430409733087651" target="_blank" rel="noopener"><small>引用元の投稿</small><b>百田尚樹（日本保守党代表）</b><small>@Hoshuto_hyakuta・2026年12月12日</small><q>もう腹立つから全部言うわ。</q><span><i>要約</i>食料品の消費税減税に反対した野党を、党名の多くを伏せて順に挙げ、選挙や党どうしの関係などが反対の理由だと批判しています。</span><em>𝕏 で全文を読む →</em></a>
-      <div class="links"><a class="src" href="https://x.com/petit_tama3/status/2131660225489063960" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a></div>
+      <iframe class="x-embed" data-tweet="2131430409733087651" src="https://platform.twitter.com/embed/Tweet.html?id=2131430409733087651&amp;lang=ja&amp;dnt=true&amp;theme=light" title="引用元の X の投稿" loading="lazy"></iframe>
+      <div class="links"><a class="src" href="https://x.com/petit_tama3/status/2131660225489063960" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a><a class="src" href="https://x.com/hoshuto_hyakuta/status/2131430409733087651" target="_blank" rel="noopener">引用元の投稿を見る →</a></div>
     </article>
     <article id="p2131375238461964582">
       <time datetime="2026-12-11T22:07:10+09:00">2026年12月11日（金）</time>

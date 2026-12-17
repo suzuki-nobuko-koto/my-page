@@ -85,7 +85,7 @@ def links_of(p: dict) -> list[dict]:
 def links_html(p: dict) -> str:
     out = [f'<a class="src" href="{html.escape(l["url"])}" target="_blank" rel="noopener">{LINK_LABEL.get(l["service"], "元の投稿を見る →")}</a>'
            for l in links_of(p)]
-    if p.get("quoted_url") and not p.get("quote"):   # カードがあるときは、カードがリンクを兼ねる
+    if p.get("quoted_url"):
         out.append(f'<a class="src" href="{html.escape(p["quoted_url"])}" target="_blank" rel="noopener">引用元の投稿を見る →</a>')
     return "".join(out)
 
@@ -118,14 +118,12 @@ def article_html(p: dict) -> str:
 
 
 def quote_html(p: dict) -> str:
-    """引用元の投稿のカード。誰が・いつ・何を言っているかを、短い抜粋と要約で示す。"""
-    q = p.get("quote")
-    if not q:
+    """引用元の投稿を X の公式の埋め込みで表示する（アイコンも本文も X から出る。こちらでは複製も要約もしない）。"""
+    m = re.search(r"/status/(\d+)", p.get("quoted_url") or "")
+    if not (p.get("embed_quote") and m):
         return ""
-    e = html.escape
-    return (f'<a class="quotecard" href="{e(p["quoted_url"])}" target="_blank" rel="noopener"><small>引用元の投稿</small>'
-            f'<b>{e(q["author"])}</b><small>{e(q["handle"])}・{e(q["date"])}</small>'
-            f'<q>{e(q["excerpt"])}</q><span><i>要約</i>{e(q["summary"])}</span><em>𝕏 で全文を読む →</em></a>')
+    return (f'<iframe class="x-embed" data-tweet="{m.group(1)}" src="https://platform.twitter.com/embed/Tweet.html?id={m.group(1)}&amp;lang=ja&amp;dnt=true&amp;theme=light" '
+            'title="引用元の X の投稿" loading="lazy"></iframe>')
 
 
 def body_of(p: dict) -> str:
@@ -196,11 +194,8 @@ PAGE = """<!DOCTYPE html>
     .linkcard:hover {{ border-color: var(--sky); }} .linkcard:hover b {{ color: var(--blue-deep); text-decoration: underline; }}
     .lc-ic {{ flex: none; width: 88px; display: grid; place-items: center; background: var(--ice); color: var(--blue); }} .lc-ic svg {{ width: 44px; }}
     .lc-tx {{ padding: 12px 16px; min-width: 0; line-height: 1.55; }} .lc-tx b {{ display: block; margin: 2px 0; font-size: .95rem; }} .lc-tx small {{ display: block; color: var(--muted); font-size: .8rem; }}
-    .quotecard {{ display: block; margin-top: 14px; padding: 16px 18px; border: 1.5px solid #d6e9f8; border-left: 6px solid var(--sky); border-radius: 16px; background: var(--ice); text-decoration: none; color: var(--text); line-height: 1.7; }}
-    .quotecard:hover {{ border-color: var(--blue); }} .quotecard b {{ display: block; }} .quotecard small {{ display: block; color: var(--muted); font-size: .8rem; }}
-    .quotecard q {{ display: block; margin: 8px 0; font-weight: 700; quotes: "「" "」"; }} .quotecard span {{ display: block; font-size: .95rem; }}
-    .quotecard i {{ font-style: normal; font-size: .75rem; font-weight: 700; color: #fff; background: var(--blue); border-radius: 99px; padding: 2px 10px; margin-right: 8px; }}
-    .quotecard em {{ display: block; margin-top: 8px; font-style: normal; font-weight: 700; font-size: .85rem; color: var(--blue-deep); }}
+    .x-embed {{ display: block; width: 100%; max-width: 550px; height: 460px; margin-top: 16px; border: 0; }}
+    @media (max-width: 560px) {{ .x-embed {{ height: 560px; }} }}
     .cover .media {{ margin: 4px 0 16px; }}
     .media {{ display: grid; gap: 6px; margin-top: 16px; border-radius: 18px; overflow: hidden; }}
     .media.n2, .media.n4 {{ grid-template-columns: 1fr 1fr; }}
@@ -218,6 +213,7 @@ PAGE = """<!DOCTYPE html>
     footer {{ text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 30px; letter-spacing: .06em; }}
   </style>
   <script src="/js/analytics.js" defer></script>
+  <script src="/js/x-embed.js" defer></script>
 </head>
 <body>
   <header>
