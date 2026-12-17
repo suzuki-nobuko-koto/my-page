@@ -31,11 +31,12 @@
     ['発信・つながり', [[5, 'SNSでの発信・拡散'], [6, 'ご家族・ご友人・知人の紹介']]],
     ['まずは活動の案内を受け取る', null, 8, 'メールやLINEで活動の案内・近況をお届けします']
   ];
-  // 文字列はそのまま選ぶ項目。[名前, [中身]] は選ぶと中身が開く項目。[名前, '例'] は選ぶと記入欄が開く項目
+  // 文字列はそのまま選ぶ項目。[名前, [中身]] は選ぶと中身が開く項目（3つ目があれば自由記入欄も付く）。
+  // [名前, '例'] は選ぶと記入欄が開く項目。分野の3つ目は、分野の中に付く自由記入欄の見出し
   var SKILLS = [
     ['発信・制作', [['SNS運用', ['X', 'Instagram', 'TikTok', 'YouTube', 'Facebook', 'LINE', 'Threads']], '写真撮影', '動画撮影・編集', 'チラシ・画像のデザイン', '文章作成・校正', 'ホームページ作成']],
-    ['事務・実務', [['パソコン', ['Word', 'Excel', 'PowerPoint', 'Googleドキュメント・スプレッドシート']], 'データ入力・名簿管理', '経理・会計', '電話応対', '司会・人前で話すこと', 'イベントの企画・運営']],
-    ['専門知識・資格', ['法律', '税務・会計', '医療・介護・福祉', '教育・保育・子育て', '不動産・建築', 'IT・通信', '防災・防犯', '行政・公務員の経験', ['外国語', '例：英語、中国語']]],
+    ['事務・実務', [['パソコン', ['Word', 'Excel', 'PowerPoint', 'Googleドキュメント・スプレッドシート'], 'その他のソフト・ツール'], 'データ入力・名簿管理', '経理・会計', '電話応対', '司会・人前で話すこと', 'イベントの企画・運営']],
+    ['専門知識・資格', ['法律', '税務・会計', '医療・介護・福祉', '教育・保育・子育て', '不動産・建築', 'IT・通信', '防災・防犯', '行政・公務員の経験', ['外国語', '例：英語、中国語']], 'その他の専門知識・資格'],
     ['地域とのつながり', ['町会・自治会', 'PTA・学校関係', '商店会・商工団体', 'マンション管理組合', '趣味・スポーツのサークル', ['その他の団体', '団体名']]],
     ['ご提供いただけるもの', ['車での送迎・運搬', ['ポスター掲示場所', ['ご自宅（壁・塀・窓など）', '店舗・事務所', '駐車場・空き地']], '集会に使える場所', ['その他', 'ご提供いただけるもの']]]
   ];
@@ -53,6 +54,10 @@
   function grp(name, v, type, label, subHtml, attrs) {
     return '<div class="grp' + (subHtml ? '' : ' flat') + '">' + chip(name, v, type, (attrs || '') + (subHtml ? ' data-open' : ''), label) +
       (subHtml ? '<div class="sub" hidden>' + subHtml + '</div>' : '') + '</div>';
+  }
+  // 自由記入欄（任意）
+  function free(label, id) {
+    return '<div class="field"><label class="lbl"' + (id ? ' for="' + id + '"' : '') + '>' + esc(label) + '<span class="opt">自由記入</span></label><input type="text"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(label) + '"></div>';
   }
   function big(t, note) { return '<em>' + esc(t) + (note ? '<small>' + esc(note) + '</small>' : '') + '</em>'; }
 
@@ -88,10 +93,11 @@
     var deep = g[1].filter(function (it) { return typeof it !== 'string'; }).map(function (it, k) {
       var inner = typeof it[1] === 'string'
         ? '<input type="text" placeholder="' + esc(it[1]) + '" aria-label="' + esc(it[0]) + 'の内容">'
-        : '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n + '-' + k, it[1]);
+        : '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n + '-' + k, it[1]) + (it[2] ? free(it[2]) : '');
       return grp(n, it[0], 'checkbox', esc(it[0]), inner);
     }).join('');
-    var sub = '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n, plain) + (deep ? '<div class="groups">' + deep + '</div>' : '');
+    var sub = '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n, plain) + (deep ? '<div class="groups">' + deep + '</div>' : '') +
+      (g[2] ? free(g[2], n + '-free') : '');
     return grp('skill', g[0], 'checkbox', esc(g[0]), sub);
   }).join('');
 
@@ -119,7 +125,7 @@
       var sub = c.closest('.grp').querySelector('.sub');
       var kids = Array.prototype.filter.call(sub.querySelectorAll('input[type=checkbox]'), on).map(function (k) { return k.value; });
       var txt = sub.querySelector('input[type=text]');
-      var t = txt ? txt.value.trim() : kids.join('・');
+      var t = kids.concat(txt && txt.value.trim() ? [txt.value.trim()] : []).join('・');
       return t ? c.value + '（' + t + '）' : c.value;
     }).join(sep);
   }
@@ -153,7 +159,11 @@
       flyerNum: val('flyerNum')
     };
     for (var i = 1; i <= 8; i++) d['h' + i] = hcheck(i);
-    for (var j = 1; j <= 5; j++) d['s' + j] = picked('s' + j, '、');
+    for (var j = 1; j <= 5; j++) {
+      var fe = $('s' + j + '-free');
+      var f = fe && !fe.closest('.sub[hidden]') ? fe.value.trim() : ''; // 閉じている分野の記入は数えない
+      d['s' + j] = [picked('s' + j, '、'), f ? 'その他（' + f + '）' : ''].filter(Boolean).join('、');
+    }
     return d;
   }
 
@@ -162,7 +172,9 @@
     var groups = document.querySelectorAll('#help > .grp > .chip input[data-open], #skills > .grp > .chip input[data-open]');
     for (var k = 0; k < groups.length; k++) {
       var c = groups[k];
-      if (c.checked && !c.closest('.grp').querySelector('.sub input[type=checkbox]:checked')) return c;
+      var sub = c.closest('.grp').querySelector('.sub');
+      var free = sub.querySelector(':scope > .field > input[type=text]');
+      if (c.checked && !sub.querySelector('input[type=checkbox]:checked') && !(free && free.value.trim())) return c;
     }
     return null;
   }
