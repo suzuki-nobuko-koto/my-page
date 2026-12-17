@@ -153,6 +153,12 @@ def band_css() -> str:
     return m.group(1) if m else "none"
 
 
+def tail_css() -> str:
+    """ヘッダーの波の下で薄くしていく青海波（トップページの .hero-tail と同じ模様）。"""
+    m = re.search(r'\.hero-tail::before \{[^}]*?background: (url\("[^"]*"\))', HOME.read_text(encoding="utf-8"))
+    return m.group(1) if m else "none"
+
+
 PAGE = """<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -186,16 +192,35 @@ PAGE = """<!DOCTYPE html>
     body {{ margin: 0; font-family: "Noto Sans JP", system-ui, sans-serif; color: var(--text); background: var(--cream); line-height: 1.9; }}
     a {{ color: var(--blue-deep); }}
     .wrap {{ max-width: 760px; margin: 0 auto; padding: 0 16px; }}
-    header {{ position: relative; color: #fff; padding: 22px 0 110px; background: linear-gradient(150deg, #8fd0f5 0%, #5bb8f0 40%, #3d93e0 100%); overflow: hidden; }}
+    html {{ scroll-padding-top: 86px; }}
+    header {{ position: relative; color: #fff; padding: 92px 0 110px; background: linear-gradient(150deg, #8fd0f5 0%, #5bb8f0 40%, #3d93e0 100%); overflow: hidden; }}
     header .wave {{ position: absolute; left: 0; right: 0; bottom: 0; height: 75px; background: {band} repeat-x 0 0 / 60px 75px; }}
-    .bar {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; }}
-    .logo {{ color: #fff; text-decoration: none; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.3rem; letter-spacing: .06em; line-height: 1.2; }}
-    .logo small {{ display: block; font-size: .62rem; letter-spacing: .14em; opacity: .9; }}
-    .back {{ color: #fff; text-decoration: none; font-weight: 700; font-size: .88rem; padding: 7px 16px; border-radius: 999px; background: rgba(255,255,255,.25); border: 1.5px solid rgba(255,255,255,.7); white-space: nowrap; }}
-    h1 {{ margin: 48px 0 0; text-align: center; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: clamp(1.9rem, 6vw, 2.6rem); letter-spacing: .06em; text-shadow: 0 3px 18px rgba(31,99,176,.3); }}
+    /* 上に固定した帯：いちばん上では透明、下へ進むと白くなる（トップページと同じ） */
+    .bar {{ position: fixed; inset: 0 0 auto 0; z-index: 50; height: 70px; transition: background .3s, box-shadow .3s; }}
+    .bar .wrap {{ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; height: 100%; max-width: 1100px; }}
+    .bar.scrolled {{ background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 4px 20px rgba(43,127,212,.12); }}
+    .bar.scrolled .logo {{ color: var(--blue); }}
+    .bar-title {{ font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.1rem; letter-spacing: .06em; color: var(--blue-deep); white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }}
+    .bar.titled .bar-title {{ opacity: 1; transform: none; }}
+    @media (max-width: 420px) {{ .bar-title {{ font-size: .95rem; letter-spacing: 0; }} .bar .logo {{ font-size: 1.15rem; }} .bar .logo small {{ font-size: .54rem; letter-spacing: .08em; }} .bar .back {{ font-size: .8rem; padding: 7px 13px; }} }}
+    @media (max-width: 350px) {{ .bar-title {{ display: none; }} .bar .wrap {{ grid-template-columns: 1fr auto; }} }}
+    @media (scripting: none) {{ .bar {{ background: rgba(255,255,255,.95); }} .bar .logo {{ color: var(--blue); }} }}
+    @media (prefers-reduced-motion: reduce) {{ .bar, .bar * {{ transition: none !important; }} }}
+    .logo {{ color: #fff; text-decoration: none; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.4rem; letter-spacing: .06em; line-height: 1.2; white-space: nowrap; transition: color .3s; }}
+    .logo small {{ display: block; font-size: .62rem; font-weight: 700; letter-spacing: .14em; line-height: 1; opacity: .9; }}
+    .back {{ justify-self: end; color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem; padding: 8px 18px; border-radius: 999px; background: var(--pink); box-shadow: 0 4px 14px rgba(240,127,163,.4); white-space: nowrap; }}
+    h1 {{ margin: 26px 0 0; text-align: center; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: clamp(1.9rem, 6vw, 2.6rem); letter-spacing: .06em; text-shadow: 0 3px 18px rgba(31,99,176,.3); }}
     .en {{ display: block; text-align: center; font-family: "Quicksand", sans-serif; font-size: .85rem; letter-spacing: .2em; opacity: .95; }}
-    main.wrap {{ padding: 44px 16px 70px; }}
-    .lead {{ text-align: center; color: var(--muted); margin: 0 0 32px; }}
+    /* ヘッダーの波の下：トップページと同じく、青海波を下に向けて薄くしながらクリーム色へ */
+    .page {{ position: relative; background: linear-gradient(#ffffff 0, #fffaf5 300px); }}
+    .page::before {{
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 300px; pointer-events: none;
+      background: {tail} 0 15px / 60px 30px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.15) 70%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.15) 70%, transparent 100%);
+    }}
+    main.wrap {{ position: relative; padding: 28px 16px 70px; }}
+    .lead {{ width: fit-content; max-width: 100%; text-align: center; color: var(--muted); margin: 0 auto 28px; padding: 10px 24px; border-radius: 24px; background: rgba(255,255,255,.85); box-shadow: 0 6px 20px rgba(43,127,212,.08); }}
     article {{ background: #fff; border-radius: 26px; padding: 26px 24px; margin-bottom: 22px; box-shadow: 0 10px 28px rgba(43,127,212,.1); border: 2px solid #e3f1fc; }}
     time {{ display: inline-block; font-size: .82rem; font-weight: 700; color: #fff; background: var(--sky); padding: 2px 14px; border-radius: 999px; }}
     article h2 {{ margin: 10px 0 8px; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.22rem; line-height: 1.5; color: var(--blue-deep); }}
@@ -218,9 +243,8 @@ PAGE = """<!DOCTYPE html>
     .media.n1 img, .media.n2 img, .media.n3 img, .media.n4 img {{ aspect-ratio: 4 / 3; }}
     .media .video::after {{ content: "▶"; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(31,99,176,.8); color: #fff; font-size: 1.3rem; }}
     .posts {{ position: relative; }}
-    article {{ scroll-margin-top: 16px; }}
     article:target {{ border-color: var(--sky); }}
-    .cal {{ max-width: 380px; margin: 0 auto 32px; scroll-margin-top: 16px; outline: none; }}
+    .cal {{ max-width: 380px; margin: 0 auto 28px; outline: none; }}
     .cal-in {{ background: #fff; border: 2px solid #e3f1fc; border-radius: 26px; padding: 16px 16px 14px; box-shadow: 0 10px 28px rgba(43,127,212,.1); }}
     .cal-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }}
     .cal-title {{ margin: 0; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.1rem; color: var(--blue-deep); line-height: 1.4; }}
@@ -241,7 +265,7 @@ PAGE = """<!DOCTYPE html>
     .cal[hidden], .cal-fab[hidden] {{ display: none; }}
     @media (min-width: 1264px) {{   /* 広い画面では、記事の右の余白に固定する */
       .cal {{ position: absolute; left: 100%; top: 0; bottom: 22px; width: 232px; margin: 0 0 0 18px; }}
-      .cal-in {{ position: sticky; top: 16px; padding: 12px 12px 10px; }}
+      .cal-in {{ position: sticky; top: 86px; padding: 12px 12px 10px; }}
       .cal-nav {{ width: 32px; height: 32px; font-size: 1.3rem; }} .cal-title {{ font-size: 1rem; }}
       .cal-table td {{ height: 31px; padding: 1px; }} .cal-table td > * {{ width: 28px; height: 28px; font-size: .8rem; }}
       .cal-hit i {{ top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; line-height: 12px; }}
@@ -256,20 +280,25 @@ PAGE = """<!DOCTYPE html>
   </style>
   <script src="/js/analytics.js" defer></script>
   <script src="/js/x-embed.js" defer></script>
+  <script src="/js/page-bar.js" defer></script>
   <script src="/js/activity-calendar.js" defer></script>
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <div class="bar">
+    <div class="bar" id="bar">
+      <div class="wrap">
         <a class="logo" href="../"><small>東京都江東区 政策委員</small>鈴木のぶこ</a>
+        <span class="bar-title" aria-hidden="true">活動報告</span>
         <a class="back" href="../">トップへ戻る</a>
       </div>
+    </div>
+    <div class="wrap">
       <h1>活動報告</h1>
       <span class="en">ACTIVITY REPORT</span>
     </div>
     <div class="wave" aria-hidden="true"></div>
   </header>
+  <div class="page">
   <main class="wrap">
     <p class="lead">街頭活動や区政の調査など、日々の活動を記録しています。</p>
     <div class="posts">
@@ -278,6 +307,7 @@ PAGE = """<!DOCTYPE html>
     </div>
     <a class="cal-fab" id="cal-fab" href="#calendar" hidden>カレンダーに戻る</a>
   </main>
+  </div>
   <footer><p class="ga-note">このサイトでは、アクセス状況を知るために Google アナリティクスを使っています（Cookie を使い、個人を特定しない形でデータを集めます）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの使用について</a></p>&copy; 2026 鈴木のぶこ</footer>
 </body>
 </html>
@@ -304,7 +334,7 @@ def build() -> None:
         cover=cover_html(p), media=media_html({**p, "photos": [x for x in p.get("photos", []) if not x.get("cover")]}, "../"), links=links_html(p),
     ) for p in posts) or '    <p class="empty">活動報告は準備中です。</p>'
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(PAGE.format(band=band_css(), items=items), encoding="utf-8")
+    OUT.write_text(PAGE.format(band=band_css(), tail=tail_css(), items=items), encoding="utf-8")
 
     # トップページの最新3件
     cards = []
