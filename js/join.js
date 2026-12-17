@@ -31,12 +31,13 @@
     ['発信・つながり', [[5, 'SNSでの発信・拡散'], [6, 'ご家族・ご友人・知人の紹介']]],
     ['まずは活動の案内を受け取る', null, 8, 'メールやLINEで活動の案内・近況をお届けします']
   ];
+  // 文字列はそのまま選ぶ項目。[名前, [中身]] は選ぶと中身が開く項目。[名前, '例'] は選ぶと記入欄が開く項目
   var SKILLS = [
-    ['発信・制作', ['SNS運用（X・Instagram・TikTok・YouTubeなど）', '写真撮影', '動画撮影・編集', 'チラシ・画像のデザイン', '文章作成・校正', 'ホームページ作成']],
-    ['事務・実務', ['パソコン（Word・Excel）', 'データ入力・名簿管理', '経理・会計', '電話応対', '司会・人前で話すこと', 'イベントの企画・運営']],
-    ['専門知識・資格', ['法律', '税務・会計', '医療・介護・福祉', '教育・保育・子育て', '不動産・建築', 'IT・通信', '防災・防犯', '行政・公務員の経験'], '外国語'],
-    ['地域とのつながり', ['町会・自治会', 'PTA・学校関係', '商店会・商工団体', 'マンション管理組合', '趣味・スポーツのサークル'], 'その他の団体'],
-    ['ご提供いただけるもの', ['車での送迎・運搬', 'ポスター掲示場所（ご自宅・店舗の壁など）', '集会に使える場所'], 'その他']
+    ['発信・制作', [['SNS運用', ['X', 'Instagram', 'TikTok', 'YouTube', 'Facebook', 'LINE', 'Threads']], '写真撮影', '動画撮影・編集', 'チラシ・画像のデザイン', '文章作成・校正', 'ホームページ作成']],
+    ['事務・実務', [['パソコン', ['Word', 'Excel', 'PowerPoint', 'Googleドキュメント・スプレッドシート']], 'データ入力・名簿管理', '経理・会計', '電話応対', '司会・人前で話すこと', 'イベントの企画・運営']],
+    ['専門知識・資格', ['法律', '税務・会計', '医療・介護・福祉', '教育・保育・子育て', '不動産・建築', 'IT・通信', '防災・防犯', '行政・公務員の経験', ['外国語', '例：英語、中国語']]],
+    ['地域とのつながり', ['町会・自治会', 'PTA・学校関係', '商店会・商工団体', 'マンション管理組合', '趣味・スポーツのサークル', ['その他の団体', '団体名']]],
+    ['ご提供いただけるもの', ['車での送迎・運搬', ['ポスター掲示場所', ['ご自宅（壁・塀・窓など）', '店舗・事務所', '駐車場・空き地']], '集会に使える場所', ['その他', 'ご提供いただけるもの']]]
   ];
   var THEMES = [['公平', '税金は、まじめに納める区民のために'], ['命', 'データセンターや自転車の危険にルールで備える'], ['暮らし', '住民の合意なき建設は許さない']];
 
@@ -48,9 +49,6 @@
   }
   function list(name, items, type) { return items.map(function (v) { return chip(name, v, type); }).join(''); }
   function chips(name, items, type) { return '<div class="chips">' + list(name, items, type) + '</div>'; }
-  function other(name, lab) {
-    return '<span class="other">' + chip(name, lab) + '<input type="text" data-other="' + name + '" placeholder="' + (lab === '外国語' ? '例：英語' : '内容') + '" aria-label="' + esc(lab) + 'の内容"></span>';
-  }
   // 大項目（チェックすると、その下の .sub が開く）
   function grp(name, v, type, label, subHtml, attrs) {
     return '<div class="grp' + (subHtml ? '' : ' flat') + '">' + chip(name, v, type, (attrs || '') + (subHtml ? ' data-open' : ''), label) +
@@ -86,7 +84,14 @@
 
   $('skills').innerHTML = SKILLS.map(function (g, i) {
     var n = 's' + (i + 1);
-    var sub = '<span class="cap">当てはまるもの（いくつでも）</span><div class="chips">' + list(n, g[1]) + (g[2] ? other(n, g[2]) : '') + '</div>';
+    var plain = g[1].filter(function (it) { return typeof it === 'string'; });
+    var deep = g[1].filter(function (it) { return typeof it !== 'string'; }).map(function (it, k) {
+      var inner = typeof it[1] === 'string'
+        ? '<input type="text" placeholder="' + esc(it[1]) + '" aria-label="' + esc(it[0]) + 'の内容">'
+        : '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n + '-' + k, it[1]);
+      return grp(n, it[0], 'checkbox', esc(it[0]), inner);
+    }).join('');
+    var sub = '<span class="cap">当てはまるもの（いくつでも）</span>' + chips(n, plain) + (deep ? '<div class="groups">' + deep + '</div>' : '');
     return grp('skill', g[0], 'checkbox', esc(g[0]), sub);
   }).join('');
 
@@ -103,21 +108,18 @@
   document.addEventListener('change', function (e) {
     if (e.target.matches('input[data-open], input[type=radio]')) sync();
   });
-  // 「外国語」などの欄に書いたら、そのチェックを自動で入れる
-  document.addEventListener('input', function (e) {
-    if (e.target.getAttribute('data-other') && e.target.value.trim()) {
-      var c = e.target.parentNode.querySelector('input[type=checkbox]');
-      if (c) c.checked = true;
-    }
-  });
 
   // ---- 集計 ----
   function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
   function on(el) { return !!(el && el.checked && !el.closest('.sub[hidden]')); } // 閉じている項目の中は数えない
+  // 選ばれた値。中身が開く項目は「SNS運用（X・Instagram）」「外国語（英語）」の形にする
   function picked(name, sep) {
     return Array.prototype.filter.call(document.querySelectorAll('input[name="' + name + '"]'), on).map(function (c) {
-      var box = c.closest('.other');
-      var t = box ? box.querySelector('input[type=text]').value.trim() : '';
+      if (!c.hasAttribute('data-open') || name === 'area' || name === 'post' || /^help/.test(name)) return c.value;
+      var sub = c.closest('.grp').querySelector('.sub');
+      var kids = Array.prototype.filter.call(sub.querySelectorAll('input[type=checkbox]'), on).map(function (k) { return k.value; });
+      var txt = sub.querySelector('input[type=text]');
+      var t = txt ? txt.value.trim() : kids.join('・');
       return t ? c.value + '（' + t + '）' : c.value;
     }).join(sep);
   }
