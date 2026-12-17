@@ -9,11 +9,12 @@
 #  ・Cloudflare のボット判定（JavaScript detections）が差し込むインライン script は許可していません。
 #    リクエストごとに中身が変わるため、許可するには unsafe-inline か nonce が必要で、保護が弱くなるためです。
 #    この判定結果を使う WAF ルールを作らない限り、サイトの動作やボット対策の強さには影響しません。
+#  ・活動報告で引用元の X の投稿を表示するため、埋め込み枠は platform.twitter.com だけ許可（スクリプトの読み込みは許可していない）
 #  外部の埋め込み（YouTube など）を追加するときは、ここに許可を足す必要があります。
 # ==============================================================
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://*.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://*.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com; frame-src https://platform.twitter.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

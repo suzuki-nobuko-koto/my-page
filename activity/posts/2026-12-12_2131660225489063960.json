@@ -7,9 +7,9 @@
   "quoted_url": "https://x.com/hoshuto_hyakuta/status/2131430409733087651",
   "photos": [],
   "videos": [],
-  "status": "pending",
-  "title": "",
-  "note": "",
+  "status": "published",
+  "title": "国民は本気で怒らないとダメだ",
+  "note": "国政への意見。本人の判断で掲載",
   "links": [
     {
       "service": "x",
@@ -18,5 +18,6 @@
   ],
   "buffer_ids": [
     "6b1cfef10d0a4f14560a62a2"
-  ]
+  ],
+  "embed_quote": true
 }

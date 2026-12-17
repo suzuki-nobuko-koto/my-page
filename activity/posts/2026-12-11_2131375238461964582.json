@@ -10,13 +10,14 @@
       "src": "img/activity/2026/12/2131375238461964582-1.jpg",
       "width": 1600,
       "height": 1600,
-      "alt": ""
+      "alt": "",
+      "hidden": true
     }
   ],
   "videos": [],
-  "status": "pending",
-  "title": "",
-  "note": "",
+  "status": "published",
+  "title": "雨続きの週、久しぶりの朝のご挨拶",
+  "note": "江東区での活動の報告。写真は写っている方の掲載了解を確認できるまで非表示",
   "links": [
     {
       "service": "x",
