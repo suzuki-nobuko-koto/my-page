@@ -104,6 +104,30 @@ def media_html(p: dict, prefix: str) -> str:
     return f'<div class="media n{min(len(items), 4)}">' + "".join(items[:4]) + "</div>"
 
 
+def article_html(p: dict) -> str:
+    """引用した記事のリンクカード。記事の写真は使わず、題名・媒体名・配信日だけを載せる。"""
+    a = p.get("article")
+    if not a:
+        return ""
+    e = html.escape
+    host = re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", a["url"])
+    return (f'<a class="linkcard" href="{e(a["url"])}" target="_blank" rel="noopener"><span class="lc-ic" aria-hidden="true">'
+            '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M8 9h26v27a4 4 0 0 0 4 4H12a4 4 0 0 1-4-4z"/><path d="M34 18h6v18a4 4 0 0 1-4 4"/><path d="M14 16h14v7H14zM14 29h14M14 34h9"/></svg></span>'
+            f'<span class="lc-tx"><small>{e(a["source"])}・{e(a["date"])}配信</small><b>{e(a["title"])}</b><small>{e(host)}</small></span></a>')
+
+
+def body_of(p: dict) -> str:
+    """リンクカードを出す記事の URL は、本文の末尾から省く（X の表示と同じ）。"""
+    t = p.get("text", "")
+    return t.replace(p["article"]["url"], "").rstrip() if p.get("article") else t
+
+
+def cover_html(p: dict) -> str:
+    c = [x for x in p.get("photos", []) if x.get("cover")]
+    return f'<div class="cover">{media_html({**p, "photos": c, "videos": []}, "../")}</div>\n      ' if c else ""
+
+
 def band_css() -> str:
     m = re.search(r'\.sg-hero \{[^}]*?background: (url\("[^"]*"\))', HOME.read_text(encoding="utf-8"))
     return m.group(1) if m else "none"
@@ -157,6 +181,11 @@ PAGE = """<!DOCTYPE html>
     article h2 {{ margin: 10px 0 8px; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.22rem; line-height: 1.5; color: var(--blue-deep); }}
     .body {{ margin: 0; font-size: .98rem; overflow-wrap: anywhere; }}
     .body a.tag {{ text-decoration: none; }}
+    .linkcard {{ display: flex; margin-top: 14px; border: 1.5px solid #d6e9f8; border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--text); background: #fff; }}
+    .linkcard:hover {{ border-color: var(--sky); }} .linkcard:hover b {{ color: var(--blue-deep); text-decoration: underline; }}
+    .lc-ic {{ flex: none; width: 88px; display: grid; place-items: center; background: var(--ice); color: var(--blue); }} .lc-ic svg {{ width: 44px; }}
+    .lc-tx {{ padding: 12px 16px; min-width: 0; line-height: 1.55; }} .lc-tx b {{ display: block; margin: 2px 0; font-size: .95rem; }} .lc-tx small {{ display: block; color: var(--muted); font-size: .8rem; }}
+    .cover .media {{ margin: 4px 0 16px; }}
     .media {{ display: grid; gap: 6px; margin-top: 16px; border-radius: 18px; overflow: hidden; }}
     .media.n2, .media.n4 {{ grid-template-columns: 1fr 1fr; }}
     .media.n3 {{ grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }}
@@ -198,8 +227,8 @@ PAGE = """<!DOCTYPE html>
 ARTICLE = """    <article id="p{id}">
       <time datetime="{iso}">{date}</time>
       <h2>{title}</h2>
-      <p class="body">{body}</p>
-      {media}
+      {cover}<p class="body">{body}</p>
+      {card}{media}
       <div class="links">{links}</div>
     </article>"""
 
@@ -212,7 +241,8 @@ def build() -> None:
     posts = load_posts()
     items = "\n".join(ARTICLE.format(
         id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)),
-        body=rich(p.get("text", "")), media=media_html(p, "../"), links=links_html(p),
+        body=rich(body_of(p)), card=article_html(p),
+        cover=cover_html(p), media=media_html({**p, "photos": [x for x in p.get("photos", []) if not x.get("cover")]}, "../"), links=links_html(p),
     ) for p in posts) or '    <p class="empty">活動報告は準備中です。</p>'
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(PAGE.format(band=band_css(), items=items), encoding="utf-8")
