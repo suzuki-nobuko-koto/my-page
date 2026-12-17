@@ -79,17 +79,28 @@
     .chip input:checked + span { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
     .chip input:checked + span::before { border-color: #fff; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%232b7fd4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
     .chip input:focus-visible + span { outline: 3px solid #9fdcf7; outline-offset: 2px; }
-    .chips.wide { display: grid; grid-template-columns: 1fr 1fr; }
-    @media (max-width: 560px) { .chips.wide { grid-template-columns: 1fr; } }
-    .chips.wide .chip span { width: 100%; border-radius: 16px; }
-    .other { display: inline-flex; align-items: center; gap: 6px; }
     .other input[type=text] { width: 11em; padding: 7px 12px; border-radius: 999px; }
 
-    /* 条件で開く詳細 */
-    .detail { margin-top: 14px; padding: 18px 18px 16px; border-radius: 20px; background: linear-gradient(160deg, var(--ice), var(--pink-soft)); }
-    .detail .lbl { color: var(--blue-deep); }
-    .detail input[type=text] { background: #fff; }
-    .detail .chip span { background: rgba(255,255,255,.9); }
+    /* 大項目 → 詳細が開く選択肢（エリア・お手伝い・得意なことで共通） */
+    .groups { display: grid; gap: 10px; }
+    .grp > .chip { display: block; }
+    .grp > .chip span { width: 100%; min-height: 50px; border-radius: 16px; font-weight: 700; font-size: .98rem; padding: 10px 16px; }
+    .chip em { flex: 1; font-style: normal; line-height: 1.45; }
+    .chip em small { display: block; font-weight: 500; font-size: .76rem; opacity: .8; }
+    .grp > .chip span::after { content: ""; margin-left: auto; flex: none; width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: .55; transition: transform .2s; }
+    .grp > .chip input:checked + span::after { transform: rotate(225deg) translate(-2px, -2px); opacity: .9; }
+    .grp.flat > .chip span::after { display: none; }
+    .sub { margin: 8px 0 4px 14px; padding: 14px 14px 12px; border-left: 3px solid #bfe0f7; border-radius: 0 18px 18px 0; background: linear-gradient(160deg, var(--ice), var(--pink-soft)); }
+    .sub .cap { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
+    .sub .chip span { background: rgba(255,255,255,.92); min-height: 38px; padding: 5px 13px; font-size: .88rem; }
+    .sub .field { margin: 12px 0 0; }
+    .sub .lbl { font-size: .85rem; }
+    .sub input[type=text] { background: #fff; }
+    .sub .sub { margin-left: 4px; margin-top: 8px; background: rgba(255,255,255,.65); }
+    .sub .grp > .chip span { min-height: 42px; font-size: .9rem; background: #fff; }
+    .sub .groups { gap: 8px; }
+    .sub .chip input:checked + span, .sub .grp > .chip input:checked + span { background: var(--blue); border-color: var(--blue); color: #fff; }
+    @media (max-width: 560px) { .sub { margin-left: 6px; padding: 12px 10px 10px; } .chip span { padding: 7px 13px; } }
 
     /* 関心テーマ：チラシの赤い丸と同じ */
     .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -108,7 +119,9 @@
 
     /* 送信 */
     .consent { background: #fff; border-radius: 22px; padding: 20px 22px; margin: 0 0 22px; font-size: .88rem; color: var(--muted); border: 2px dashed #d6e9f8; }
-    .consent .chip { display: inline-block; margin-top: 10px; }
+    .consent { text-align: center; }
+    .consent p { margin: 0; text-align: left; }
+    .consent .chip { display: inline-block; margin-top: 14px; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .submit { display: block; width: 100%; max-width: 440px; margin: 0 auto; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--pink); padding: 17px 32px; border-radius: 999px; box-shadow: 0 10px 26px rgba(226,88,127,.35); transition: transform .2s, background .2s; }
     .submit:hover { transform: translateY(-3px); background: var(--pink-deep); }
@@ -152,7 +165,7 @@
           <div class="field"><label class="lbl" for="name">お名前<span class="req">必須</span></label><input type="text" id="name" autocomplete="name" required></div>
           <div class="field"><label class="lbl" for="kana">フリガナ</label><input type="text" id="kana" autocomplete="off"></div>
         </div>
-        <div class="field"><span class="lbl">お住まいのエリア</span><div class="chips" id="area" data-type="radio"></div></div>
+        <div class="field"><span class="lbl">お住まいのエリア<span class="req">必須</span></span><p class="hint" style="margin:0 0 8px">エリアを選ぶと町名も選べます（町名は任意）</p><div class="groups" id="area"></div></div>
         <div class="field"><span class="lbl">年代</span><div class="chips" id="age" data-type="radio"></div></div>
       </fieldset>
 
@@ -168,21 +181,13 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="no">03</span><span>お手伝いいただけること<small>当てはまるものをすべて選んでください</small></span></legend>
-        <div class="chips wide" id="help"></div>
-        <div class="detail" id="streetDetail" hidden>
-          <div class="field"><label class="lbl" for="stations">旗見せ・ビラ配りにご協力いただける駅</label><input type="text" id="stations" placeholder="例：亀戸、大島、東陽町、門前仲町、豊洲"></div>
-          <div class="field"><span class="lbl">曜日</span><div class="chips" id="days"></div></div>
-          <div class="field"><span class="lbl">時間</span><div class="chips" id="hours"></div></div>
-        </div>
-        <div class="detail" id="postingDetail" hidden>
-          <div class="field"><label class="lbl" for="posting">ポスティングできる地域（町名）</label><input type="text" id="posting" placeholder="例：東陽町、南砂"></div>
-        </div>
+        <legend><span class="no">03</span><span>お手伝いいただけること<small>大きな項目を選ぶと、具体的な内容が選べます（いくつでも）</small></span></legend>
+        <div class="groups" id="help"></div>
       </fieldset>
 
       <fieldset>
         <legend><span class="no">04</span><span>得意なこと・経験<small>お仕事・趣味・地域活動など、小さなことでも大歓迎です</small></span></legend>
-        <div id="skills"></div>
+        <div class="groups field" id="skills"></div>
         <div class="field"><label class="lbl" for="skill">資格・特技など</label><input type="text" id="skill"></div>
       </fieldset>
 
@@ -209,7 +214,7 @@
       </fieldset>
 
       <div class="consent">
-        ご記入いただいた個人情報は、鈴木のぶこの政治活動にのみ使用し、第三者に開示・提供することはありません。記入内容の訂正・削除をご希望の際は、<a href="mailto:suzuki.nobuko.koto@gmail.com">suzuki.nobuko.koto@gmail.com</a> までご連絡ください。
+        <p>ご記入いただいた個人情報は、鈴木のぶこの政治活動にのみ使用し、第三者に開示・提供することはありません。記入内容の訂正・削除をご希望の際は、<a href="mailto:suzuki.nobuko.koto@gmail.com">suzuki.nobuko.koto@gmail.com</a> までご連絡ください。</p>
         <label class="chip"><input type="checkbox" id="agree"><span>上記に同意します</span></label>
       </div>
 
