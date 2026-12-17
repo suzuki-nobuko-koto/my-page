@@ -258,7 +258,7 @@ def write_assetsignore(posts: list[dict]) -> int:
 def write_sitemap(posts: list[dict]) -> None:
     """検索エンジン向けのサイトマップ。更新日は最新の掲載投稿の日付。"""
     last = posts[0]["created_at"][:10] if posts else dt.date.today().isoformat()
-    urls = [("/", last, "1.0"), ("/activity/", last, "0.8"), ("/join/", last, "0.6")]
+    urls = [("/", last, "1.0"), ("/activity/", last, "0.8")]
     body = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for u, d, pr in urls)
     SITEMAP.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n", encoding="utf-8")
