@@ -217,6 +217,36 @@ PAGE = """<!DOCTYPE html>
     .media img {{ display: block; width: 100%; height: 100%; object-fit: cover; max-height: 520px; }}
     .media.n1 img, .media.n2 img, .media.n3 img, .media.n4 img {{ aspect-ratio: 4 / 3; }}
     .media .video::after {{ content: "▶"; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(31,99,176,.8); color: #fff; font-size: 1.3rem; }}
+    main {{ position: relative; }}
+    article {{ scroll-margin-top: 16px; }}
+    article:target {{ border-color: var(--sky); }}
+    .cal {{ max-width: 380px; margin: 0 auto 32px; scroll-margin-top: 16px; outline: none; }}
+    .cal-in {{ background: #fff; border: 2px solid #e3f1fc; border-radius: 26px; padding: 16px 16px 14px; box-shadow: 0 10px 28px rgba(43,127,212,.1); }}
+    .cal-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }}
+    .cal-title {{ margin: 0; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 1.1rem; color: var(--blue-deep); line-height: 1.4; }}
+    .cal-nav {{ width: 44px; height: 44px; padding: 0 0 4px; border: 0; border-radius: 50%; background: var(--ice); color: var(--blue-deep); font: 700 1.6rem/1 sans-serif; cursor: pointer; }}
+    .cal-nav:hover:not(:disabled) {{ background: #d9edfb; }} .cal-nav:disabled {{ opacity: .35; cursor: default; }}
+    .cal-table {{ width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; line-height: 1; }}
+    .cal-table th {{ padding: 6px 0; font-size: .75rem; font-weight: 700; color: var(--muted); }}
+    .cal-table th:first-child {{ color: #c8446c; }} .cal-table th:last-child {{ color: var(--blue-deep); }}
+    .cal-table td {{ height: 44px; padding: 2px; }}
+    .cal-table td > * {{ position: relative; display: grid; place-items: center; width: 40px; height: 40px; max-width: 100%; margin: auto; border-radius: 50%; font-size: .9rem; color: var(--muted); }}
+    .cal-table .cal-hit {{ background: var(--blue); color: #fff; font-weight: 700; text-decoration: none; }}
+    .cal-table .cal-hit:hover {{ background: var(--blue-deep); }}
+    .cal-table .cal-today {{ box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pink); }}
+    .cal-hit i {{ position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border: 1.5px solid #fff; border-radius: 99px; background: #c8446c; font: 700 10px/14px sans-serif; box-sizing: border-box; }}
+    .cal-nav:focus-visible, .cal-hit:focus-visible, .cal-fab:focus-visible {{ outline: 3px solid var(--pink); outline-offset: 2px; }}
+    .cal-note {{ margin: 8px 0 0; font-size: .75rem; line-height: 1.6; color: var(--muted); text-align: center; }}
+    .cal-fab {{ position: fixed; right: 14px; bottom: 16px; z-index: 5; padding: 9px 18px; border-radius: 99px; background: var(--blue-deep); color: #fff; font-size: .88rem; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(31,99,176,.35); }}
+    .cal[hidden], .cal-fab[hidden] {{ display: none; }}
+    @media (min-width: 1264px) {{   /* 広い画面では、記事の右の余白に固定する */
+      .cal {{ position: absolute; left: 100%; top: 44px; bottom: 70px; width: 232px; margin: 0; }}
+      .cal-in {{ position: sticky; top: 20px; padding: 12px 12px 10px; border-radius: 20px; }}
+      .cal-nav {{ width: 32px; height: 32px; font-size: 1.3rem; }} .cal-title {{ font-size: 1rem; }}
+      .cal-table td {{ height: 31px; padding: 1px; }} .cal-table td > * {{ width: 28px; height: 28px; font-size: .8rem; }}
+      .cal-hit i {{ top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; line-height: 12px; }}
+      .cal-fab {{ display: none; }}
+    }}
     .links {{ display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; }}
     .src {{ display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; text-decoration: none; }}
     .empty {{ text-align: center; color: var(--muted); background: #fff; border-radius: 26px; padding: 40px 20px; }}
@@ -226,6 +256,7 @@ PAGE = """<!DOCTYPE html>
   </style>
   <script src="/js/analytics.js" defer></script>
   <script src="/js/x-embed.js" defer></script>
+  <script src="/js/activity-calendar.js" defer></script>
 </head>
 <body>
   <header>
@@ -241,7 +272,9 @@ PAGE = """<!DOCTYPE html>
   </header>
   <main class="wrap">
     <p class="lead">街頭活動や区政の調査など、日々の活動を記録しています。</p>
+    <section class="cal" id="calendar" aria-label="投稿日カレンダー" tabindex="-1" hidden></section>
 {items}
+    <a class="cal-fab" id="cal-fab" href="#calendar" hidden>カレンダーに戻る</a>
   </main>
   <footer><p class="ga-note">このサイトでは、アクセス状況を知るために Google アナリティクスを使っています（Cookie を使い、個人を特定しない形でデータを集めます）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの使用について</a></p>&copy; 2026 鈴木のぶこ</footer>
 </body>
