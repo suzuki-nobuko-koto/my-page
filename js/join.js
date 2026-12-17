@@ -251,6 +251,7 @@
     }
     if (!ENDPOINT) return msg('ただいま準備中のため送信できません。お手数ですがメールでご連絡ください。', true);
 
+    saveDraft(); // 送信に失敗しても入力が残るよう、送る前にこの端末へ一時保存する
     $('send').disabled = true;
     msg('送信しています…');
     // Apps Script がスプレッドシートへの書き込みを終えて {ok:true} を返してから、完了を表示する。
@@ -268,18 +269,61 @@
       .catch(function () {
         clearTimeout(timer);
         $('send').disabled = false;
-        msg('登録を完了できませんでした。入力内容はそのまま残っていますので、時間をおいてもう一度お試しいただくか、メールでご連絡ください。', true);
+        msg('登録を完了できませんでした。入力内容はこの端末に一時保存しました（ページを閉じても3日間は残ります）。時間をおいてもう一度お試しいただくか、メールでご連絡ください。', true);
       });
   });
 
   var doneText = $('done').querySelector('p').innerHTML;
   function done(note) {
+    // 登録できたら、一時保存と画面上の入力を消す
+    clearDraft();
+    $('join').reset(); sync(); $('restore').hidden = true; $('send').disabled = false;
     $('done').querySelector('p').innerHTML = note ? esc(note) : doneText;
     $('join').hidden = true;
     $('done').hidden = false;
     msg('');
     window.scrollTo({ top: $('done').offsetTop - 20, behavior: 'smooth' });
   }
+
+  // ---- 一時保存（送信できなかったときだけ使う） ----
+  // 生成される入力欄の並びは毎回同じなので、並び順で値を保存する。同意のチェックと迷惑投稿よけの欄は保存しない
+  var DRAFT_KEY = 'nobuko-join-draft-v1';
+  var DRAFT_DAYS = 3;
+  function fields() {
+    return Array.prototype.filter.call($('join').querySelectorAll('input, textarea'), function (el) { return el.id !== 'agree' && el.id !== 'website'; });
+  }
+  function saveDraft() {
+    try {
+      var els = fields();
+      var v = els.map(function (el) { return el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), n: els.length, v: v }));
+    } catch (e) { /* 保存できない環境では何もしない */ }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* 同上 */ } }
+  function loadDraft() {
+    try {
+      var o = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!o) return false;
+      var els = fields();
+      if (o.n !== els.length || Date.now() - o.t > DRAFT_DAYS * 864e5) { clearDraft(); return false; } // 古い・形が変わった保存は捨てる
+      els.forEach(function (el, i) {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = o.v[i] === true;
+        else el.value = typeof o.v[i] === 'string' ? o.v[i] : '';
+      });
+      sync();
+      return true;
+    } catch (e) { clearDraft(); return false; }
+  }
+  if (loadDraft()) {
+    $('restore').hidden = false;
+    // ブラウザが前のスクロール位置に戻すと、お知らせが見えないため
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('load', function () { $('restore').scrollIntoView({ block: 'center' }); });
+  }
+  $('discard').addEventListener('click', function () {
+    clearDraft(); $('join').reset(); sync(); clearAll(); msg('');
+    $('restore').hidden = true;
+  });
 
   $('again').addEventListener('click', function () {
     $('join').reset(); sync(); msg(''); $('send').disabled = false;
