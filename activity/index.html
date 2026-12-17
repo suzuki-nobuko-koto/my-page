@@ -62,7 +62,7 @@
     .media img { display: block; width: 100%; height: 100%; object-fit: cover; max-height: 520px; }
     .media.n1 img, .media.n2 img, .media.n3 img, .media.n4 img { aspect-ratio: 4 / 3; }
     .media .video::after { content: "▶"; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(31,99,176,.8); color: #fff; font-size: 1.3rem; }
-    main { position: relative; }
+    .posts { position: relative; }
     article { scroll-margin-top: 16px; }
     article:target { border-color: var(--sky); }
     .cal { max-width: 380px; margin: 0 auto 32px; scroll-margin-top: 16px; outline: none; }
@@ -85,8 +85,8 @@
     .cal-fab { position: fixed; right: 14px; bottom: 16px; z-index: 5; padding: 9px 18px; border-radius: 99px; background: var(--blue-deep); color: #fff; font-size: .88rem; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(31,99,176,.35); }
     .cal[hidden], .cal-fab[hidden] { display: none; }
     @media (min-width: 1264px) {   /* 広い画面では、記事の右の余白に固定する */
-      .cal { position: absolute; left: 100%; top: 44px; bottom: 70px; width: 232px; margin: 0; }
-      .cal-in { position: sticky; top: 20px; padding: 12px 12px 10px; border-radius: 20px; }
+      .cal { position: absolute; left: 100%; top: 0; bottom: 22px; width: 232px; margin: 0 0 0 18px; }
+      .cal-in { position: sticky; top: 16px; padding: 12px 12px 10px; }
       .cal-nav { width: 32px; height: 32px; font-size: 1.3rem; } .cal-title { font-size: 1rem; }
       .cal-table td { height: 31px; padding: 1px; } .cal-table td > * { width: 28px; height: 28px; font-size: .8rem; }
       .cal-hit i { top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 9px; line-height: 12px; }
@@ -117,6 +117,7 @@
   </header>
   <main class="wrap">
     <p class="lead">街頭活動や区政の調査など、日々の活動を記録しています。</p>
+    <div class="posts">
     <section class="cal" id="calendar" aria-label="投稿日カレンダー" tabindex="-1" hidden></section>
     <article id="p20261217-itaru-channel">
       <time datetime="2026-12-17T23:50:00+09:00">2026年12月17日（木）</time>
@@ -392,6 +393,7 @@
       
       <div class="links"><a class="src" href="https://x.com/petit_tama3/status/2114918743256203317" target="_blank" rel="noopener">𝕏 元の投稿を見る →</a></div>
     </article>
+    </div>
     <a class="cal-fab" id="cal-fab" href="#calendar" hidden>カレンダーに戻る</a>
   </main>
   <footer><p class="ga-note">このサイトでは、アクセス状況を知るために Google アナリティクスを使っています（Cookie を使い、個人を特定しない形でデータを集めます）。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの使用について</a></p>&copy; 2026 鈴木のぶこ</footer>
