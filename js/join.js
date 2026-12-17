@@ -3,7 +3,7 @@
 // セキュリティ設定（Content-Security-Policy）でページ内の <script> を禁止しているため、ここに置いています。
 (function () {
   // ▼ Apps Script を「ウェブアプリ」として公開したときの URL（…/exec）を入れる
-  var ENDPOINT = '';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxCiUhxaEUgR25hp-ESuKo16QVX_WMvxzp16dXhDWGvJE1GJCrBz56WmYRyrP0VOMuC/exec';
 
   var y = document.getElementById('y');
   if (y) y.textContent = new Date().getFullYear();
