@@ -123,13 +123,24 @@ def quote_html(p: dict) -> str:
     if not (p.get("embed_quote") and m):
         return ""
     return (f'<iframe class="x-embed" data-tweet="{m.group(1)}" src="https://platform.twitter.com/embed/Tweet.html?id={m.group(1)}&amp;lang=ja&amp;dnt=true&amp;theme=light" '
-            'title="引用元の X の投稿" loading="lazy"></iframe>')
+            'title="引用元の X の投稿" loading="lazy" scrolling="no"></iframe>')
 
 
 def body_of(p: dict) -> str:
     """リンクカードを出す記事の URL は、本文の末尾から省く（X の表示と同じ）。"""
     t = p.get("text", "")
     return t.replace(p["article"]["url"], "").rstrip() if p.get("article") else t
+
+
+def body_html(p: dict) -> str:
+    """本文。"youtube" に動画IDがあれば、本文中のその動画の URL のすぐ下に再生画面を置く。"""
+    out, vid = rich(body_of(p)), p.get("youtube")
+    if not vid:
+        return out
+    player = (f'<iframe class="yt-embed" src="https://www.youtube-nocookie.com/embed/{html.escape(vid)}" title="{html.escape(title_of(p))}（YouTube）" '
+              'loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>')
+    new, n = re.subn(rf'(<a href="[^"]*{re.escape(vid)}[^"]*"[^>]*>[^<]*</a>)(?:<br>)?', lambda m: m.group(1) + player, out, count=1)
+    return new if n else out + player
 
 
 def cover_html(p: dict) -> str:
@@ -194,6 +205,7 @@ PAGE = """<!DOCTYPE html>
     .linkcard:hover {{ border-color: var(--sky); }} .linkcard:hover b {{ color: var(--blue-deep); text-decoration: underline; }}
     .lc-ic {{ flex: none; width: 88px; display: grid; place-items: center; background: var(--ice); color: var(--blue); }} .lc-ic svg {{ width: 44px; }}
     .lc-tx {{ padding: 12px 16px; min-width: 0; line-height: 1.55; }} .lc-tx b {{ display: block; margin: 2px 0; font-size: .95rem; }} .lc-tx small {{ display: block; color: var(--muted); font-size: .8rem; }}
+    .yt-embed {{ display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; margin: 10px 0 0; border: 0; border-radius: 18px; }}
     .x-embed {{ display: block; width: 100%; max-width: 550px; height: 460px; margin-top: 16px; border: 0; }}
     @media (max-width: 560px) {{ .x-embed {{ height: 560px; }} }}
     .cover .media {{ margin: 4px 0 16px; }}
@@ -253,7 +265,7 @@ def build() -> None:
     posts = load_posts()
     items = "\n".join(ARTICLE.format(
         id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)),
-        body=rich(body_of(p)), card=quote_html(p) + article_html(p),
+        body=body_html(p), card=quote_html(p) + article_html(p),
         cover=cover_html(p), media=media_html({**p, "photos": [x for x in p.get("photos", []) if not x.get("cover")]}, "../"), links=links_html(p),
     ) for p in posts) or '    <p class="empty">活動報告は準備中です。</p>'
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -264,6 +276,8 @@ def build() -> None:
     for p in posts[:3]:
         img = (visible_photos(p) or [{}])[0].get("src") or (p.get("videos") or [{}])[0].get("poster")
         thumb = f'<img src="{img}" alt="" width="160" height="120" loading="lazy">' if img else '<span class="act-noimg" aria-hidden="true"></span>'
+        if not img and p.get("youtube"):   # 動画のアイキャッチ（YouTube から直接表示する）
+            thumb = f'<img class="yt" src="https://i.ytimg.com/vi/{html.escape(p["youtube"])}/mqdefault.jpg" alt="" width="160" height="90" loading="lazy">'
         cards.append(CARD.format(id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)), thumb=thumb))
     block = ""
     if cards:
