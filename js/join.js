@@ -116,6 +116,8 @@
   });
 
   // ---- 集計 ----
+  // 全角の数字・記号を半角に（党員番号・電話番号用）
+  function half(v) { return v.replace(/[０-９－（）]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[ー―‐]/g, '-'); }
   function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
   function on(el) { return !!(el && el.checked && !el.closest('.sub[hidden]')); } // 閉じている項目の中は数えない
   // 選ばれた値。中身が開く項目は「SNS運用（X・Instagram）」「外国語（英語）」の形にする
@@ -150,7 +152,7 @@
 
     var d = {
       source: 'Web', website: val('website'),
-      name: val('name'), kana: val('kana'), phone: val('phone'), email: val('email'), x: val('x'),
+      name: val('name'), kana: val('kana'), member: half(val('member')), phone: half(val('phone')), email: val('email'), x: val('x'),
       area: area, age: picked('age', ''),
       contact: picked('contact', '・'), contactTime: picked('ctime', '・'),
       stations: stations, days: street ? picked('days', '・') : '', hours: street ? picked('hours', '・') : '',
@@ -167,41 +169,87 @@
     return d;
   }
 
-  // 大項目を選んだのに、中身を1つも選んでいないものを探す
-  function emptyGroup() {
-    var groups = document.querySelectorAll('#help > .grp > .chip input[data-open], #skills > .grp > .chip input[data-open]');
-    for (var k = 0; k < groups.length; k++) {
-      var c = groups[k];
+  // 大項目を選んだのに、中身を1つも選んでいないもの（すべて）
+  function emptyGroups() {
+    return Array.prototype.filter.call(document.querySelectorAll('#help > .grp > .chip input[data-open], #skills > .grp > .chip input[data-open]'), function (c) {
       var sub = c.closest('.grp').querySelector('.sub');
       var free = sub.querySelector(':scope > .field > input[type=text]');
-      if (c.checked && !sub.querySelector('input[type=checkbox]:checked') && !(free && free.value.trim())) return c;
-    }
-    return null;
+      return c.checked && !sub.querySelector('input[type=checkbox]:checked') && !(free && free.value.trim());
+    });
   }
 
   function msg(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
-  function fail(t, el) {
-    msg(t, true);
-    if (el) { el.focus({ preventScroll: true }); el.closest('.grp, .field, fieldset').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  // ---- 入力チェック：まとめて確認し、該当する欄をピンクにして吹き出しで知らせる ----
+  // box は色を付ける枠、after は吹き出しを置く位置（その直後に入る）
+  function markError(box, after, text) {
+    if (box._bubble) return; // 同じ欄に2つ目は出さない
+    box.classList.add('has-err');
+    var b = document.createElement('p');
+    b.className = 'bubble';
+    b.setAttribute('role', 'alert');
+    b.textContent = text;
+    after.insertAdjacentElement('afterend', b);
+    box._bubble = b;
+  }
+  function clearError(box) {
+    if (!box || !box.classList.contains('has-err')) return;
+    box.classList.remove('has-err');
+    if (box._bubble) { box._bubble.remove(); box._bubble = null; }
+    if (!document.querySelector('.has-err')) msg('');
+  }
+  function clearAll() { document.querySelectorAll('.has-err').forEach(clearError); }
+  // 直したら、その欄の印を消す
+  ['input', 'change'].forEach(function (ev) {
+    $('join').addEventListener(ev, function (e) {
+      var t = e.target;
+      clearError(t.closest('.has-err'));
+      if (t.name === 'area') clearError($('area'));
+      if (t.id === 'agree') clearError(t.closest('.chip'));
+      if (e.target.id === 'phone' || e.target.id === 'email') { clearError($('phone').closest('.field')); clearError($('email').closest('.field')); }
+    });
+  });
+  function fieldOf(id) { return $(id).closest('.field'); }
+
+  function validate(d) {
+    var errs = [];
+    function add(box, after, text) { markError(box, after, text); errs.push(box); }
+    if (!d.name) add(fieldOf('name'), $('name'), 'お名前をご記入ください');
+    if (d.member && !/^\d{6}$/.test(d.member)) add(fieldOf('member'), $('member'), '党員番号は数字6桁でご記入ください');
+    if (!d.area) add($('area'), $('area'), 'お住まいのエリアを1つ選んでください');
+    if (!d.phone && !d.email) {
+      add(fieldOf('phone'), $('phone'), '携帯番号かメールアドレスのどちらかをご記入ください');
+      add(fieldOf('email'), $('email'), '携帯番号かメールアドレスのどちらかをご記入ください');
+    }
+    if (d.phone && !/^0\d{9,10}$/.test(d.phone.replace(/[-\s()]/g, ''))) add(fieldOf('phone'), $('phone'), '電話番号の桁数をご確認ください（例：090-1234-5678）');
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) add(fieldOf('email'), $('email'), 'メールアドレスの形をご確認ください');
+    emptyGroups().forEach(function (c) {
+      var g = c.closest('.grp');
+      add(g, g.querySelector('.sub'), '「' + c.value + '」の中から、当てはまるものを選んでください');
+    });
+    if (!$('agree').checked) add($('agree').closest('.chip'), $('agree').closest('.chip'), '個人情報の取り扱いへの同意をお願いします');
+    return errs;
   }
 
   $('join').addEventListener('submit', function (e) {
     e.preventDefault();
+    clearAll();
     var d = collect();
-    if (!d.name) return fail('お名前をご記入ください', $('name'));
-    if (!d.area) return fail('お住まいのエリアを選んでください', document.querySelector('input[name="area"]'));
-    if (!d.phone && !d.email) return fail('携帯番号かメールアドレスのどちらかをご記入ください', $('phone'));
-    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return fail('メールアドレスの形をご確認ください', $('email'));
-    var g = emptyGroup();
-    if (g) return fail('「' + g.value + '」の中から、当てはまるものを選んでください', g);
-    if (!$('agree').checked) return fail('個人情報の取り扱いへの同意をお願いします', $('agree'));
+    var errs = validate(d);
+    if (errs.length) {
+      msg('入力内容をご確認ください（' + errs.length + 'か所）', true);
+      errs[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var f = errs[0].querySelector('input:not([type=hidden])');
+      if (f) f.focus({ preventScroll: true });
+      return;
+    }
 
     // 手元（localhost）で開いたときは送らずに、送る内容をブラウザのコンソールに出して完了画面まで進める
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !ENDPOINT) {
       console.log('[ローカル確認] 送信される内容', d);
       return done('ローカル確認モードのため、実際には送信していません（送る内容はブラウザのコンソールに出しています）。');
     }
-    if (!ENDPOINT) return fail('ただいま準備中のため送信できません。お手数ですがメールでご連絡ください。');
+    if (!ENDPOINT) return msg('ただいま準備中のため送信できません。お手数ですがメールでご連絡ください。', true);
 
     $('send').disabled = true;
     msg('送信しています…');

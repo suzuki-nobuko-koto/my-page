@@ -8,7 +8,7 @@
  * 書き換えたとき：［デプロイを管理］→ 鉛筆 →「新バージョン」で更新すると URL は変わらない。
  *
  * 書き込み先はスプレッドシートの「回答一覧」シート。
- * 列の並びは会場の紙アンケートを手入力している A〜AF 列と同じ。AG=受付日時、AH=受付方法（Web）。
+ * 列の並びは会場の紙アンケートを手入力している A〜AF 列と同じ。AG=受付日時、AH=受付方法（Web）、AI=党員番号。
  * このファイルは .assetsignore の scripts/ に含まれるので、サイトには公開されない。
  */
 
@@ -40,7 +40,8 @@ function doPost(e) {
     cell(d.stations), cell(d.days), cell(d.hours), cell(d.posting),
     cell(d.s1), cell(d.s2), cell(d.s3), cell(d.s4), cell(d.s5), cell(d.skill),
     cell(d.themes), cell(d.voice), text(d.posterNum), cell(d.posterAddr), text(d.flyerNum),
-    new Date(), d.source === 'Web' ? 'Web' : '会場'
+    new Date(), d.source === 'Web' ? 'Web' : '会場',
+    /^\d{6}$/.test(t(d.member)) ? "'" + t(d.member) : ''
   ];
 
   const lock = LockService.getScriptLock();
@@ -49,7 +50,7 @@ function doPost(e) {
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets().find(s => s.getSheetId() === SHEET_ID);
     if (!sh) throw new Error('書き込み先のシート（gid=' + SHEET_ID + '）が見つかりません');
     if (sh.getMaxColumns() < row.length) sh.insertColumnsAfter(sh.getMaxColumns(), row.length - sh.getMaxColumns());
-    if (sh.getRange('AG1').getValue() === '') sh.getRange('AG1:AH1').setValues([['受付日時', '受付方法']]);
+    if (sh.getRange('AI1').getValue() === '') sh.getRange('AG1:AI1').setValues([['受付日時', '受付方法', '党員番号']]);
     sh.appendRow(row);
   } finally {
     lock.releaseLock();

@@ -145,6 +145,17 @@
     .submit { display: block; width: 100%; max-width: 440px; margin: 0 auto; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--pink); padding: 17px 32px; border-radius: 999px; box-shadow: 0 10px 26px rgba(226,88,127,.35); transition: transform .2s, background .2s; }
     .submit:hover { transform: translateY(-3px); background: var(--pink-deep); }
     .submit:disabled { opacity: .6; cursor: wait; transform: none; }
+    /* 入力チェック：該当する欄をピンクにし、吹き出しで知らせる */
+    .has-err input[type=text], .has-err input[type=tel], .has-err input[type=email] { background: var(--pink-soft); border-color: var(--pink-deep); }
+    .groups.has-err { padding: 10px; border-radius: 22px; background: var(--pink-soft); box-shadow: inset 0 0 0 2px var(--pink-deep); }
+    .grp.has-err > .chip input:checked + span { background: var(--pink-deep); border-color: var(--pink-deep); }
+    .grp.has-err > .sub { background: var(--pink-soft); border-left-color: var(--pink-deep); }
+    .chip.has-err span { background: var(--pink-soft); border-color: var(--pink-deep); }
+    .bubble { position: relative; display: table; max-width: 100%; margin: 12px 0 2px; padding: 8px 14px; border-radius: 12px; background: var(--pink-deep); color: #fff; font-size: .86rem; font-weight: 700; line-height: 1.55; text-align: left; box-shadow: 0 6px 16px rgba(226,88,127,.3); }
+    .bubble::before { content: ""; position: absolute; top: -7px; left: 22px; border: 7px solid transparent; border-top: 0; border-bottom-color: var(--pink-deep); }
+    .consent .bubble { margin: 12px auto 0; }
+    .consent .bubble::before { left: 50%; margin-left: -7px; }
+    input.short { max-width: 12em; }
     .msg { text-align: center; font-weight: 700; min-height: 1.9em; margin: 12px 0 0; color: var(--blue-deep); }
     .msg.err { color: var(--red); }
     .done { text-align: center; background: #fff; border-radius: 30px; padding: 44px 24px; box-shadow: 0 12px 30px rgba(43,127,212,.12); }
@@ -189,6 +200,7 @@
           <div class="field"><label class="lbl" for="name">お名前<span class="req">必須</span></label><input type="text" id="name" autocomplete="name" required></div>
           <div class="field"><label class="lbl" for="kana">フリガナ</label><input type="text" id="kana" autocomplete="off"></div>
         </div>
+        <div class="field"><label class="lbl" for="member">党員番号<span class="opt">任意・数字6桁</span></label><input type="text" id="member" class="short" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="例：123456"></div>
         <div class="field"><span class="lbl">お住まいのエリア<span class="req">必須</span></span><p class="hint" style="margin:0 0 8px">エリアを選ぶと町名も選べます（町名は任意）</p><div class="groups" id="area"></div></div>
         <div class="field"><span class="lbl">年代</span><div class="chips" id="age" data-type="radio"></div></div>
       </fieldset>
