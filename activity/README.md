@@ -69,6 +69,7 @@
 
 - `photos` の `"cover": true` … その画像を本文の上に表示する（自作の図解など）
 - `"article": { "url", "title", "source", "date" }` … 本文の下に記事のリンクカードを出し、本文からその URL を省く。記事の写真は載せない
+- `"quote": { "author", "handle", "date", "excerpt", "summary" }` … 引用リポストの引用元を、短い抜粋と要約のカードで表示する（リンク先は `quoted_url`）
 
 ## 掲載の基準
 

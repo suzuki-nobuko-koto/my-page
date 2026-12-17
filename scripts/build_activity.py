@@ -85,7 +85,7 @@ def links_of(p: dict) -> list[dict]:
 def links_html(p: dict) -> str:
     out = [f'<a class="src" href="{html.escape(l["url"])}" target="_blank" rel="noopener">{LINK_LABEL.get(l["service"], "元の投稿を見る →")}</a>'
            for l in links_of(p)]
-    if p.get("quoted_url"):
+    if p.get("quoted_url") and not p.get("quote"):   # カードがあるときは、カードがリンクを兼ねる
         out.append(f'<a class="src" href="{html.escape(p["quoted_url"])}" target="_blank" rel="noopener">引用元の投稿を見る →</a>')
     return "".join(out)
 
@@ -115,6 +115,17 @@ def article_html(p: dict) -> str:
             '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
             '<path d="M8 9h26v27a4 4 0 0 0 4 4H12a4 4 0 0 1-4-4z"/><path d="M34 18h6v18a4 4 0 0 1-4 4"/><path d="M14 16h14v7H14zM14 29h14M14 34h9"/></svg></span>'
             f'<span class="lc-tx"><small>{e(a["source"])}・{e(a["date"])}配信</small><b>{e(a["title"])}</b><small>{e(host)}</small></span></a>')
+
+
+def quote_html(p: dict) -> str:
+    """引用元の投稿のカード。誰が・いつ・何を言っているかを、短い抜粋と要約で示す。"""
+    q = p.get("quote")
+    if not q:
+        return ""
+    e = html.escape
+    return (f'<a class="quotecard" href="{e(p["quoted_url"])}" target="_blank" rel="noopener"><small>引用元の投稿</small>'
+            f'<b>{e(q["author"])}</b><small>{e(q["handle"])}・{e(q["date"])}</small>'
+            f'<q>{e(q["excerpt"])}</q><span><i>要約</i>{e(q["summary"])}</span><em>𝕏 で全文を読む →</em></a>')
 
 
 def body_of(p: dict) -> str:
@@ -185,6 +196,11 @@ PAGE = """<!DOCTYPE html>
     .linkcard:hover {{ border-color: var(--sky); }} .linkcard:hover b {{ color: var(--blue-deep); text-decoration: underline; }}
     .lc-ic {{ flex: none; width: 88px; display: grid; place-items: center; background: var(--ice); color: var(--blue); }} .lc-ic svg {{ width: 44px; }}
     .lc-tx {{ padding: 12px 16px; min-width: 0; line-height: 1.55; }} .lc-tx b {{ display: block; margin: 2px 0; font-size: .95rem; }} .lc-tx small {{ display: block; color: var(--muted); font-size: .8rem; }}
+    .quotecard {{ display: block; margin-top: 14px; padding: 16px 18px; border: 1.5px solid #d6e9f8; border-left: 6px solid var(--sky); border-radius: 16px; background: var(--ice); text-decoration: none; color: var(--text); line-height: 1.7; }}
+    .quotecard:hover {{ border-color: var(--blue); }} .quotecard b {{ display: block; }} .quotecard small {{ display: block; color: var(--muted); font-size: .8rem; }}
+    .quotecard q {{ display: block; margin: 8px 0; font-weight: 700; quotes: "「" "」"; }} .quotecard span {{ display: block; font-size: .95rem; }}
+    .quotecard i {{ font-style: normal; font-size: .75rem; font-weight: 700; color: #fff; background: var(--blue); border-radius: 99px; padding: 2px 10px; margin-right: 8px; }}
+    .quotecard em {{ display: block; margin-top: 8px; font-style: normal; font-weight: 700; font-size: .85rem; color: var(--blue-deep); }}
     .cover .media {{ margin: 4px 0 16px; }}
     .media {{ display: grid; gap: 6px; margin-top: 16px; border-radius: 18px; overflow: hidden; }}
     .media.n2, .media.n4 {{ grid-template-columns: 1fr 1fr; }}
@@ -241,7 +257,7 @@ def build() -> None:
     posts = load_posts()
     items = "\n".join(ARTICLE.format(
         id=p["id"], iso=p["created_at"], date=jdate(p["created_at"]), title=html.escape(title_of(p)),
-        body=rich(body_of(p)), card=article_html(p),
+        body=rich(body_of(p)), card=quote_html(p) + article_html(p),
         cover=cover_html(p), media=media_html({**p, "photos": [x for x in p.get("photos", []) if not x.get("cover")]}, "../"), links=links_html(p),
     ) for p in posts) or '    <p class="empty">活動報告は準備中です。</p>'
     OUT.parent.mkdir(parents=True, exist_ok=True)
