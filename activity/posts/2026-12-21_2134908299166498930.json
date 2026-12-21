@@ -14,10 +14,14 @@
     {
       "service": "x",
       "url": "https://x.com/petit_tama3/status/2134908299166498930"
+    },
+    {
+      "service": "threads",
+      "url": "https://www.threads.com/@suzuki.nobuko.koto/post/DhM5LsnEwHO"
     }
   ],
   "buffer_ids": [
-    "6b28cff386a8afd29ca2a350",
-    "6b28cec3ca9b1a8d988ccc76"
+    "6b28cec3ca9b1a8d988ccc76",
+    "6b28cff386a8afd29ca2a350"
   ]
 }
